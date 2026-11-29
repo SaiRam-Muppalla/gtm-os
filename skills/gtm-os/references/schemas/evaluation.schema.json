@@ -1,0 +1,885 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gtm-os:schema:evaluation",
+  "$comment": "GTM-OS schema v1.0.0. Vocabularies: gtm-os/references/protocols/status-and-reporting.md and evidence-and-claims.md. Collections are JSON arrays of these objects; logs are JSONL. Unknown fields go under x_<name>.",
+  "title": "Evaluation",
+  "description": "Independent QA verdict on an artifact or batch, written by qa-red-team at the path the calling skill names (default 30_analysis/qa-red-team__eval-<target-slug>-r<round>.json). Pass rule: every score >= threshold, every compliance check true, no blocker or major issue, every checked claim supported.",
+  "type": "object",
+  "required": [
+    "id",
+    "target",
+    "evaluator",
+    "rubric",
+    "round",
+    "scores",
+    "compliance",
+    "claims_checked",
+    "issues",
+    "verdict",
+    "action",
+    "resulting_status",
+    "evaluated_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "engagement_id": {
+      "type": "string"
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "artifact_path",
+        "artifact_type"
+      ],
+      "properties": {
+        "artifact_path": {
+          "type": "string"
+        },
+        "artifact_type": {
+          "type": "string",
+          "enum": [
+            "deliverable",
+            "research",
+            "strategy",
+            "plan",
+            "model",
+            "message",
+            "message_batch",
+            "content_item",
+            "content_batch",
+            "list",
+            "profile",
+            "other"
+          ]
+        },
+        "item_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 hex of the exact UTF-8 text with line endings normalized to \\n."
+        }
+      },
+      "additionalProperties": false
+    },
+    "evaluator": {
+      "type": "object",
+      "required": [
+        "role",
+        "independent",
+        "saw_drafting_reasoning"
+      ],
+      "properties": {
+        "role": {
+          "const": "qa-red-team"
+        },
+        "model": {
+          "type": "string"
+        },
+        "independent": {
+          "type": "boolean",
+          "description": "True only for a fresh agent or clean context that saw no drafting reasoning."
+        },
+        "saw_drafting_reasoning": {
+          "type": "boolean"
+        },
+        "independence_note": {
+          "type": "string",
+          "description": "Required when not independent; the run is then reported DONE_WITH_CONCERNS."
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "properties": {
+            "independent": {
+              "const": true
+            },
+            "saw_drafting_reasoning": {
+              "const": false
+            }
+          }
+        },
+        {
+          "required": [
+            "independence_note"
+          ]
+        }
+      ]
+    },
+    "rubric": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "pass_rule"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "pass_rule": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2,
+      "description": "1 = first evaluation; 2 = re-check after one revision. A from-scratch rewrite is a new artifact."
+    },
+    "scores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "criterion",
+          "score",
+          "threshold",
+          "pass",
+          "rationale"
+        ],
+        "properties": {
+          "criterion": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "threshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "pass": {
+            "type": "boolean"
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 3
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "item_id",
+          "verdict"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail"
+            ]
+          },
+          "scores": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "criterion",
+                "score",
+                "threshold",
+                "pass",
+                "rationale"
+              ],
+              "properties": {
+                "criterion": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "threshold": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "pass": {
+                  "type": "boolean"
+                },
+                "rationale": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "evidence_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "issue_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "claims_checked": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim",
+          "location",
+          "verdict",
+          "label"
+        ],
+        "properties": {
+          "claim": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "verdict": {
+            "$ref": "#/$defs/claim_verdict"
+          },
+          "label": {
+            "$ref": "#/$defs/evidence_label"
+          },
+          "source": {
+            "$ref": "#/$defs/source"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "verdict": {
+              "enum": [
+                "supported",
+                "partial",
+                "contradicted"
+              ]
+            }
+          },
+          "required": [
+            "verdict"
+          ]
+        },
+        "then": {
+          "required": [
+            "source"
+          ],
+          "properties": {
+            "source": {
+              "required": [
+                "quote"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "compliance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rule",
+          "pass"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "pass": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "spec_compliance": {
+      "type": "object",
+      "required": [
+        "pass"
+      ],
+      "properties": {
+        "pass": {
+          "type": "boolean"
+        },
+        "schema_valid": {
+          "type": "boolean"
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Output-contract check run before quality scoring."
+    },
+    "red_team": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim",
+          "steelman",
+          "attack",
+          "fails_if",
+          "evidence_this_week",
+          "kill_criterion",
+          "cheapest_test",
+          "impact",
+          "likelihood",
+          "cheapness",
+          "priority",
+          "classification"
+        ],
+        "properties": {
+          "claim": {
+            "type": "string"
+          },
+          "steelman": {
+            "type": "string"
+          },
+          "attack": {
+            "type": "string"
+          },
+          "fails_if": {
+            "type": "string"
+          },
+          "evidence_this_week": {
+            "type": "string"
+          },
+          "kill_criterion": {
+            "type": "string"
+          },
+          "cheapest_test": {
+            "type": "string"
+          },
+          "impact": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "likelihood": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "cheapness": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "5 = cheapest to test."
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 125,
+            "description": "impact x likelihood x cheapness."
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "real",
+              "overblown",
+              "unspoken"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "severity",
+          "location",
+          "issue",
+          "required_fix"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "blocker",
+              "major",
+              "minor"
+            ]
+          },
+          "location": {
+            "type": "string"
+          },
+          "issue": {
+            "type": "string"
+          },
+          "required_fix": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "fix_list": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Ordered imperative fixes, relayed to the same writer."
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail"
+      ]
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "accept",
+        "revise",
+        "block"
+      ],
+      "description": "pass -> accept; fail -> revise (fixable) or block (stop; orchestrator decides). Maps PASS / REVISE / BLOCK."
+    },
+    "resulting_status": {
+      "type": "string",
+      "enum": [
+        "QA-passed",
+        "drafted"
+      ]
+    },
+    "resulting_exception": {
+      "type": "string",
+      "enum": [
+        "on_hold",
+        "blocked",
+        "disqualified"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 800
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "patternProperties": {
+    "^x_": {}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "identified",
+        "researched",
+        "qualified",
+        "drafted",
+        "QA-passed",
+        "approved",
+        "attempted",
+        "sent",
+        "verified",
+        "replied",
+        "completed"
+      ],
+      "description": "Status vocabulary (ordered), defined in gtm-os/references/protocols/status-and-reporting.md. Verbatim tokens; note QA-passed."
+    },
+    "exception": {
+      "type": "string",
+      "enum": [
+        "on_hold",
+        "blocked",
+        "failed",
+        "skipped",
+        "disqualified",
+        "cancelled"
+      ],
+      "description": "Why an item stopped moving. status keeps the last stage reached. Defined in status-and-reporting.md."
+    },
+    "evidence_label": {
+      "type": "string",
+      "enum": [
+        "Proven",
+        "Inferred",
+        "Unknown"
+      ],
+      "description": "Defined in gtm-os/references/protocols/evidence-and-claims.md."
+    },
+    "claim_verdict": {
+      "type": "string",
+      "enum": [
+        "supported",
+        "partial",
+        "contradicted",
+        "not_found",
+        "unreachable"
+      ]
+    },
+    "source_tier": {
+      "type": "string",
+      "enum": [
+        "primary",
+        "official",
+        "secondary",
+        "vendor",
+        "forum"
+      ],
+      "description": "primary > official > secondary > vendor > forum."
+    },
+    "source": {
+      "type": "object",
+      "description": "One piece of evidence. A quote is fetched from the source in this run, never taken from a search snippet or memory. Required when label is Proven.",
+      "required": [
+        "url",
+        "retrieved_at",
+        "label"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Source URL, or a data-room path for client-supplied material (e.g. 10_context/inputs/crm-export.csv)."
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Verbatim supporting passage (default at most 300 characters)."
+        },
+        "retrieved_at": {
+          "type": "string",
+          "description": "ISO-8601 date or date-time the agent read the source."
+        },
+        "label": {
+          "$ref": "#/$defs/evidence_label"
+        },
+        "title": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string",
+          "description": "Publication date or year as shown by the source."
+        },
+        "tier": {
+          "$ref": "#/$defs/source_tier"
+        },
+        "verdict": {
+          "$ref": "#/$defs/claim_verdict"
+        },
+        "source_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "label": {
+            "const": "Proven"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "then": {
+        "required": [
+          "quote"
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "pass"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scores": {
+            "items": {
+              "properties": {
+                "pass": {
+                  "const": true
+                }
+              }
+            }
+          },
+          "compliance": {
+            "items": {
+              "properties": {
+                "pass": {
+                  "const": true
+                }
+              }
+            }
+          },
+          "claims_checked": {
+            "items": {
+              "properties": {
+                "verdict": {
+                  "const": "supported"
+                }
+              }
+            }
+          },
+          "issues": {
+            "items": {
+              "properties": {
+                "severity": {
+                  "const": "minor"
+                }
+              }
+            }
+          },
+          "action": {
+            "const": "accept"
+          },
+          "resulting_status": {
+            "const": "QA-passed"
+          }
+        },
+        "not": {
+          "required": [
+            "resulting_exception"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "fail"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "required": [
+          "fix_list"
+        ],
+        "properties": {
+          "action": {
+            "enum": [
+              "revise",
+              "block"
+            ]
+          },
+          "resulting_status": {
+            "const": "drafted"
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "id": "eval-001",
+      "engagement_id": "eng-quillfield-outbound-202611",
+      "target": {
+        "artifact_path": "50_assets/linkedin-prospecting__messages.json",
+        "artifact_type": "message_batch",
+        "item_ids": [
+          "msg-001"
+        ]
+      },
+      "evaluator": {
+        "role": "qa-red-team",
+        "model": "reasoning tier",
+        "independent": true,
+        "saw_drafting_reasoning": false
+      },
+      "rubric": {
+        "name": "message-rubric",
+        "version": "1.0.0",
+        "path": "qa-red-team/references/message-rubric.md",
+        "pass_rule": "Every criterion >= 4 and no compliance failure."
+      },
+      "round": 1,
+      "scores": [
+        {
+          "criterion": "Relevance",
+          "score": 5,
+          "threshold": 4,
+          "pass": true,
+          "rationale": "Addresses the stated two-region reporting rebuild."
+        },
+        {
+          "criterion": "Personalization accuracy",
+          "score": 5,
+          "threshold": 4,
+          "pass": true,
+          "rationale": "Detail matches the quoted public profile passage."
+        },
+        {
+          "criterion": "Clarity",
+          "score": 4,
+          "threshold": 4,
+          "pass": true,
+          "rationale": "One sentence says what the sender does."
+        },
+        {
+          "criterion": "Credibility",
+          "score": 5,
+          "threshold": 4,
+          "pass": true,
+          "rationale": "Only claim is backed by the client profile."
+        },
+        {
+          "criterion": "Voice",
+          "score": 4,
+          "threshold": 4,
+          "pass": true,
+          "rationale": "Plain peer tone, no flattery or hype."
+        },
+        {
+          "criterion": "Ask",
+          "score": 5,
+          "threshold": 4,
+          "pass": true,
+          "rationale": "Low-friction connect request."
+        },
+        {
+          "criterion": "Mechanics",
+          "score": 5,
+          "threshold": 4,
+          "pass": true,
+          "rationale": "177 of 200 characters; correct name, organization and brand."
+        }
+      ],
+      "items": [
+        {
+          "item_id": "msg-001",
+          "verdict": "pass"
+        }
+      ],
+      "claims_checked": [
+        {
+          "claim": "Rebuilding pipeline reporting across two regions",
+          "location": "msg-001 sentence 1",
+          "verdict": "supported",
+          "label": "Proven",
+          "source": {
+            "url": "https://social.example.com/in/illustrative-dana-okafor",
+            "quote": "Head of Revenue Operations at Harbrook Freight Systems. Rebuilding our pipeline reporting for two regions.",
+            "retrieved_at": "2026-11-20T10:00:00+05:30",
+            "label": "Proven",
+            "title": "Public profile (Illustrative)",
+            "tier": "primary",
+            "verdict": "supported"
+          }
+        }
+      ],
+      "compliance": [
+        {
+          "rule": "No premium or paid feature used or implied",
+          "pass": true
+        },
+        {
+          "rule": "No invented facts, figures or familiarity",
+          "pass": true
+        },
+        {
+          "rule": "Within channel character limit",
+          "pass": true
+        },
+        {
+          "rule": "Recipient not suppressed; contact basis recorded",
+          "pass": true
+        }
+      ],
+      "spec_compliance": {
+        "pass": true,
+        "schema_valid": true,
+        "missing": []
+      },
+      "issues": [
+        {
+          "id": "I-001",
+          "severity": "minor",
+          "location": "msg-001",
+          "issue": "Could name the forecast pain more concretely.",
+          "required_fix": "Optional; not required to pass."
+        }
+      ],
+      "fix_list": [],
+      "verdict": "pass",
+      "action": "accept",
+      "resulting_status": "QA-passed",
+      "summary": "Batch of 1 passes round 1. One optional minor improvement.",
+      "evaluated_at": "2026-11-20T10:00:00+05:30"
+    }
+  ]
+}

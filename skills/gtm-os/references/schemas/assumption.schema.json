@@ -1,0 +1,380 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gtm-os:schema:assumption",
+  "$comment": "GTM-OS schema v1.0.0. Vocabularies: gtm-os/references/protocols/status-and-reporting.md and evidence-and-claims.md. Collections are JSON arrays of these objects; logs are JSONL. Unknown fields go under x_<name>.",
+  "title": "Assumption",
+  "description": "A labeled assumption, logged in 00_engagement/assumptions.md as one fenced json block per entry. Uses validation_status, not the work-item vocabulary.",
+  "type": "object",
+  "required": [
+    "id",
+    "statement",
+    "category",
+    "basis",
+    "confidence",
+    "label",
+    "impact_if_wrong",
+    "validation",
+    "validation_status",
+    "owner_role",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 10
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "market",
+        "customer",
+        "competitor",
+        "offer",
+        "pricing",
+        "channel",
+        "capacity",
+        "data",
+        "technical",
+        "legal",
+        "financial",
+        "other"
+      ]
+    },
+    "basis": {
+      "type": "string",
+      "description": "Evidence or reasoning in one or two lines."
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "label": {
+      "type": "string",
+      "enum": [
+        "Inferred",
+        "Unknown"
+      ],
+      "description": "Never Proven. When proven, set validation_status=validated and cite the source."
+    },
+    "impact_if_wrong": {
+      "type": "object",
+      "required": [
+        "level",
+        "description"
+      ],
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "risk_score": {
+      "type": "object",
+      "required": [
+        "impact",
+        "likelihood_wrong",
+        "cheapness_to_test",
+        "priority"
+      ],
+      "properties": {
+        "impact": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "likelihood_wrong": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "cheapness_to_test": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 125
+        }
+      },
+      "additionalProperties": false
+    },
+    "affects": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Artifact paths, decision IDs or item IDs that depend on it."
+    },
+    "validation": {
+      "type": "object",
+      "required": [
+        "method",
+        "by_date"
+      ],
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "cheapest_test": {
+          "type": "string"
+        },
+        "evidence_needed": {
+          "type": "string"
+        },
+        "by_date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "additionalProperties": false
+    },
+    "kill_criterion": {
+      "type": "string"
+    },
+    "validation_status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "validating",
+        "validated",
+        "invalidated",
+        "retired"
+      ]
+    },
+    "resolution": {
+      "type": "object",
+      "required": [
+        "resolved_at",
+        "outcome"
+      ],
+      "properties": {
+        "resolved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "decision_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+          "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+        }
+      },
+      "additionalProperties": false
+    },
+    "owner_role": {
+      "$ref": "#/$defs/role"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "patternProperties": {
+    "^x_": {}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "evidence_label": {
+      "type": "string",
+      "enum": [
+        "Proven",
+        "Inferred",
+        "Unknown"
+      ],
+      "description": "Defined in gtm-os/references/protocols/evidence-and-claims.md."
+    },
+    "claim_verdict": {
+      "type": "string",
+      "enum": [
+        "supported",
+        "partial",
+        "contradicted",
+        "not_found",
+        "unreachable"
+      ]
+    },
+    "source_tier": {
+      "type": "string",
+      "enum": [
+        "primary",
+        "official",
+        "secondary",
+        "vendor",
+        "forum"
+      ],
+      "description": "primary > official > secondary > vendor > forum."
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "orchestrator",
+        "approver",
+        "market-intel-analyst",
+        "customer-insights-analyst",
+        "gtm-strategist",
+        "prospector",
+        "qualification-analyst",
+        "copywriter",
+        "content-strategist",
+        "revops-analyst",
+        "qa-red-team",
+        "sales-strategist"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "description": "One piece of evidence. A quote is fetched from the source in this run, never taken from a search snippet or memory. Required when label is Proven.",
+      "required": [
+        "url",
+        "retrieved_at",
+        "label"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Source URL, or a data-room path for client-supplied material (e.g. 10_context/inputs/crm-export.csv)."
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Verbatim supporting passage (default at most 300 characters)."
+        },
+        "retrieved_at": {
+          "type": "string",
+          "description": "ISO-8601 date or date-time the agent read the source."
+        },
+        "label": {
+          "$ref": "#/$defs/evidence_label"
+        },
+        "title": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string",
+          "description": "Publication date or year as shown by the source."
+        },
+        "tier": {
+          "$ref": "#/$defs/source_tier"
+        },
+        "verdict": {
+          "$ref": "#/$defs/claim_verdict"
+        },
+        "source_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "label": {
+            "const": "Proven"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "then": {
+        "required": [
+          "quote"
+        ]
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "validation_status": {
+        "enum": [
+          "validated",
+          "invalidated"
+        ]
+      }
+    },
+    "required": [
+      "validation_status"
+    ]
+  },
+  "then": {
+    "required": [
+      "resolution"
+    ],
+    "properties": {
+      "resolution": {
+        "required": [
+          "resolved_at",
+          "outcome",
+          "source"
+        ]
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": "A-001",
+      "statement": "RevOps leads at mid-size freight operators answer LinkedIn connection notes more often than cold email.",
+      "category": "channel",
+      "basis": "Two discovery calls mentioned ignoring vendor email; no campaign data yet.",
+      "confidence": "low",
+      "label": "Inferred",
+      "impact_if_wrong": {
+        "level": "medium",
+        "description": "Channel mix shifts to email; sequence timing changes."
+      },
+      "risk_score": {
+        "impact": 3,
+        "likelihood_wrong": 3,
+        "cheapness_to_test": 5,
+        "priority": 45
+      },
+      "affects": [
+        "40_strategy/outbound-sequences__sequence-plan.md",
+        "D-004"
+      ],
+      "validation": {
+        "method": "Matched split across channels",
+        "cheapest_test": "Split the next 40 Tier A/B prospects across both channels.",
+        "evidence_needed": "Reply counts by channel at day 14",
+        "by_date": "2027-01-10"
+      },
+      "kill_criterion": "Email replies exceed LinkedIn replies on the matched split; move the primary channel to email.",
+      "validation_status": "open",
+      "owner_role": "revops-analyst",
+      "created_at": "2026-11-20T10:00:00+05:30",
+      "updated_at": "2026-11-20T10:00:00+05:30"
+    }
+  ]
+}

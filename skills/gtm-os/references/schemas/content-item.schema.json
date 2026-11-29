@@ -1,0 +1,708 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gtm-os:schema:content-item",
+  "$comment": "GTM-OS schema v1.0.0. Vocabularies: gtm-os/references/protocols/status-and-reporting.md and evidence-and-claims.md. Collections are JSON arrays of these objects; logs are JSONL. Unknown fields go under x_<name>.",
+  "title": "Content item",
+  "description": "One post or content asset from brief to measurement. Collections: 50_assets/<skill>__briefs.json, __drafts.json, __posts.json (JSON arrays). A brief is status identified.",
+  "type": "object",
+  "required": [
+    "id",
+    "platform",
+    "format",
+    "objective",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "platform": {
+      "type": "string",
+      "enum": [
+        "linkedin",
+        "x",
+        "threads",
+        "instagram",
+        "youtube",
+        "newsletter",
+        "blog",
+        "website",
+        "email",
+        "paid_ad",
+        "other"
+      ]
+    },
+    "account": {
+      "type": "string",
+      "description": "Personal profile or company page that publishes."
+    },
+    "format": {
+      "type": "string",
+      "enum": [
+        "text",
+        "document_carousel",
+        "image",
+        "multi_image",
+        "video",
+        "poll",
+        "article",
+        "newsletter",
+        "thread",
+        "comment",
+        "landing_page",
+        "ad",
+        "other"
+      ]
+    },
+    "pillar": {
+      "type": "string"
+    },
+    "objective": {
+      "type": "string",
+      "enum": [
+        "awareness",
+        "engagement",
+        "authority",
+        "lead_generation",
+        "recruiting",
+        "community",
+        "conversion",
+        "other"
+      ]
+    },
+    "audience": {
+      "type": "string"
+    },
+    "brief": {
+      "type": "string"
+    },
+    "hook": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string",
+      "description": "Exact post text once drafted."
+    },
+    "char_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "text_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 hex of the exact UTF-8 text with line endings normalized to \\n."
+    },
+    "cta": {
+      "type": "string"
+    },
+    "hashtags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^#"
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "url",
+          "placement"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "placement": {
+            "type": "string",
+            "enum": [
+              "in_post",
+              "first_comment",
+              "profile_featured"
+            ]
+          },
+          "utm": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "path"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "image",
+              "pdf",
+              "video",
+              "audio"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "alt_text": {
+            "type": "string"
+          },
+          "rendered_checked": {
+            "type": "boolean",
+            "description": "Rendered and visually checked before approval."
+          },
+          "provenance": {
+            "type": "string",
+            "description": "Who made it and how; never invented."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "variant",
+          "text"
+        ],
+        "properties": {
+          "variant": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "author_role": {
+            "$ref": "#/$defs/role"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "Competing drafts before the judge picks or merges."
+    },
+    "schedule": {
+      "type": "object",
+      "required": [
+        "planned_for",
+        "timezone"
+      ],
+      "properties": {
+        "planned_for": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timezone": {
+          "type": "string",
+          "description": "IANA zone, e.g. Asia/Kolkata."
+        },
+        "slot_rationale": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "published": {
+      "type": "object",
+      "required": [
+        "url",
+        "published_at"
+      ],
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "qa_scores": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      }
+    },
+    "qa": {
+      "$ref": "#/$defs/qa_ref"
+    },
+    "approval": {
+      "$ref": "#/$defs/approval_ref"
+    },
+    "status": {
+      "$ref": "#/$defs/status"
+    },
+    "exception": {
+      "$ref": "#/$defs/exception"
+    },
+    "performance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "window",
+          "captured_at",
+          "source"
+        ],
+        "properties": {
+          "window": {
+            "type": "string",
+            "enum": [
+              "24h",
+              "72h",
+              "7d",
+              "14d",
+              "28d"
+            ]
+          },
+          "captured_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "impressions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "members_reached": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reactions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "comments": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reposts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "saves": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sends": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "clicks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "followers_gained": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "native_analytics",
+              "client_export",
+              "manual_entry"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "derived_from": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "patternProperties": {
+    "^x_": {}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "identified",
+        "researched",
+        "qualified",
+        "drafted",
+        "QA-passed",
+        "approved",
+        "attempted",
+        "sent",
+        "verified",
+        "replied",
+        "completed"
+      ],
+      "description": "Status vocabulary (ordered), defined in gtm-os/references/protocols/status-and-reporting.md. Verbatim tokens; note QA-passed."
+    },
+    "exception": {
+      "type": "string",
+      "enum": [
+        "on_hold",
+        "blocked",
+        "failed",
+        "skipped",
+        "disqualified",
+        "cancelled"
+      ],
+      "description": "Why an item stopped moving. status keeps the last stage reached. Defined in status-and-reporting.md."
+    },
+    "evidence_label": {
+      "type": "string",
+      "enum": [
+        "Proven",
+        "Inferred",
+        "Unknown"
+      ],
+      "description": "Defined in gtm-os/references/protocols/evidence-and-claims.md."
+    },
+    "claim_verdict": {
+      "type": "string",
+      "enum": [
+        "supported",
+        "partial",
+        "contradicted",
+        "not_found",
+        "unreachable"
+      ]
+    },
+    "source_tier": {
+      "type": "string",
+      "enum": [
+        "primary",
+        "official",
+        "secondary",
+        "vendor",
+        "forum"
+      ],
+      "description": "primary > official > secondary > vendor > forum."
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "orchestrator",
+        "approver",
+        "market-intel-analyst",
+        "customer-insights-analyst",
+        "gtm-strategist",
+        "prospector",
+        "qualification-analyst",
+        "copywriter",
+        "content-strategist",
+        "revops-analyst",
+        "qa-red-team",
+        "sales-strategist"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "description": "One piece of evidence. A quote is fetched from the source in this run, never taken from a search snippet or memory. Required when label is Proven.",
+      "required": [
+        "url",
+        "retrieved_at",
+        "label"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Source URL, or a data-room path for client-supplied material (e.g. 10_context/inputs/crm-export.csv)."
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Verbatim supporting passage (default at most 300 characters)."
+        },
+        "retrieved_at": {
+          "type": "string",
+          "description": "ISO-8601 date or date-time the agent read the source."
+        },
+        "label": {
+          "$ref": "#/$defs/evidence_label"
+        },
+        "title": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string",
+          "description": "Publication date or year as shown by the source."
+        },
+        "tier": {
+          "$ref": "#/$defs/source_tier"
+        },
+        "verdict": {
+          "$ref": "#/$defs/claim_verdict"
+        },
+        "source_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "label": {
+            "const": "Proven"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "then": {
+        "required": [
+          "quote"
+        ]
+      }
+    },
+    "claim": {
+      "type": "object",
+      "description": "A factual statement in an artifact, with its evidence.",
+      "required": [
+        "text",
+        "label"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 3
+        },
+        "label": {
+          "$ref": "#/$defs/evidence_label"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "label": {
+            "const": "Proven"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "then": {
+        "required": [
+          "source"
+        ]
+      }
+    },
+    "qa_ref": {
+      "type": "object",
+      "required": [
+        "evaluation_id",
+        "verdict",
+        "round"
+      ],
+      "properties": {
+        "evaluation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+          "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        }
+      },
+      "additionalProperties": false
+    },
+    "approval_ref": {
+      "type": "object",
+      "required": [
+        "approval_id",
+        "text_sha256"
+      ],
+      "properties": {
+        "approval_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+          "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+        },
+        "text_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 hex of the exact UTF-8 text with line endings normalized to \\n."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "drafted",
+              "QA-passed",
+              "approved",
+              "attempted",
+              "sent",
+              "verified",
+              "replied",
+              "completed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "QA-passed",
+              "approved",
+              "attempted",
+              "sent",
+              "verified",
+              "replied",
+              "completed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "qa"
+        ],
+        "properties": {
+          "qa": {
+            "properties": {
+              "verdict": {
+                "const": "pass"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "approved",
+              "attempted",
+              "sent",
+              "verified",
+              "replied",
+              "completed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "approval",
+          "text_hash"
+        ]
+      }
+    }
+  ],
+  "examples": [
+    {
+      "id": "ci-001",
+      "platform": "linkedin",
+      "account": "client founder profile (Illustrative)",
+      "format": "document_carousel",
+      "pillar": "Forecasting without spreadsheet sprawl",
+      "objective": "authority",
+      "audience": "RevOps leads at mid-size operators",
+      "hook": "Two regions, one forecast.",
+      "text": "Two regions, one forecast. Three things that changed when pipeline data lived in four tools (Illustrative draft).",
+      "char_count": 113,
+      "cta": "Forward this to whoever owns your forecast.",
+      "hashtags": [
+        "#RevOps",
+        "#Forecasting"
+      ],
+      "assets": [
+        {
+          "type": "pdf",
+          "path": "50_assets/linkedin-content-engine__ci-001-carousel.pdf",
+          "alt_text": "Six-slide carousel on consolidating pipeline data.",
+          "rendered_checked": true,
+          "provenance": "Rendered from HTML by the content engine; no third-party images."
+        }
+      ],
+      "claims": [
+        {
+          "text": "Pipeline data lived in four tools",
+          "label": "Unknown"
+        }
+      ],
+      "schedule": {
+        "planned_for": "2026-12-02T15:30:00+05:30",
+        "timezone": "Asia/Kolkata",
+        "slot_rationale": "Weekday afternoon slot from the account's own past results."
+      },
+      "status": "drafted",
+      "version": 1,
+      "created_at": "2026-11-20T10:00:00+05:30",
+      "updated_at": "2026-11-20T10:00:00+05:30"
+    }
+  ]
+}

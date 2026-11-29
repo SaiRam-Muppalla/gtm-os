@@ -1,0 +1,13 @@
+# Engagement data rooms hold real client and prospect data: never commit them.
+workspace/
+# Dev-only source material used to author the skills (contains client-specific notes).
+_sources/
+# Local artifacts
+__pycache__/
+*.pyc
+.DS_Store
+*.pdf
+*.png
+!skills/**/assets/**/*.png
+node_modules/
+.env

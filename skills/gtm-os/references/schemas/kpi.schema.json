@@ -1,0 +1,561 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gtm-os:schema:kpi",
+  "$comment": "GTM-OS schema v1.0.0. Vocabularies: gtm-os/references/protocols/status-and-reporting.md and evidence-and-claims.md. Collections are JSON arrays of these objects; logs are JSONL. Unknown fields go under x_<name>.",
+  "title": "KPI",
+  "description": "A KPI definition with baseline, target, thresholds, actuals and action rules. Collection: 70_measurement/<skill>__kpis.json (JSON array). Extra fields go in notes or x_ fields.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "definition",
+    "formula",
+    "unit",
+    "direction",
+    "level",
+    "data_source",
+    "cadence",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "name": {
+      "type": "string"
+    },
+    "definition": {
+      "type": "string",
+      "minLength": 10
+    },
+    "formula": {
+      "type": "string",
+      "description": "Exact computation: numerator, denominator, filters, window."
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "count",
+        "percent",
+        "currency",
+        "ratio",
+        "days",
+        "hours",
+        "score",
+        "other"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "higher_is_better",
+        "lower_is_better",
+        "target_band"
+      ]
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "north_star",
+        "outcome",
+        "input",
+        "diagnostic",
+        "guardrail"
+      ]
+    },
+    "parent_kpi_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "owner_role": {
+      "$ref": "#/$defs/role"
+    },
+    "data_source": {
+      "type": "object",
+      "required": [
+        "system",
+        "connector"
+      ],
+      "properties": {
+        "system": {
+          "type": "string"
+        },
+        "connector": {
+          "type": "string",
+          "enum": [
+            "crm",
+            "sheets",
+            "analytics",
+            "native_platform",
+            "data_room_log",
+            "manual",
+            "other"
+          ]
+        },
+        "location": {
+          "type": "string"
+        },
+        "refresh": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "cadence": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "weekly",
+        "biweekly",
+        "monthly",
+        "quarterly"
+      ]
+    },
+    "min_sample": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Below this n, report as a signal, not a result."
+    },
+    "baseline": {
+      "type": "object",
+      "required": [
+        "value",
+        "label"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "period": {
+          "type": "string"
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "label": {
+          "$ref": "#/$defs/evidence_label"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      },
+      "additionalProperties": false
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "value",
+        "by_date",
+        "rationale"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "by_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/$defs/evidence_label"
+        }
+      },
+      "additionalProperties": false
+    },
+    "thresholds": {
+      "type": "object",
+      "required": [
+        "green",
+        "red"
+      ],
+      "properties": {
+        "green": {
+          "type": "object",
+          "required": [
+            "operator",
+            "value"
+          ],
+          "properties": {
+            "operator": {
+              "type": "string",
+              "enum": [
+                ">=",
+                "<=",
+                "between"
+              ]
+            },
+            "value": {
+              "type": "number"
+            },
+            "value_max": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "amber": {
+          "type": "object",
+          "required": [
+            "operator",
+            "value"
+          ],
+          "properties": {
+            "operator": {
+              "type": "string",
+              "enum": [
+                ">=",
+                "<=",
+                "between"
+              ]
+            },
+            "value": {
+              "type": "number"
+            },
+            "value_max": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "red": {
+          "type": "object",
+          "required": [
+            "operator",
+            "value"
+          ],
+          "properties": {
+            "operator": {
+              "type": "string",
+              "enum": [
+                ">=",
+                "<=",
+                "between"
+              ]
+            },
+            "value": {
+              "type": "number"
+            },
+            "value_max": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "actuals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "period_start",
+          "period_end",
+          "value",
+          "label",
+          "captured_at"
+        ],
+        "properties": {
+          "period_start": {
+            "type": "string",
+            "format": "date"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date"
+          },
+          "value": {
+            "type": "number"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "label": {
+            "$ref": "#/$defs/evidence_label"
+          },
+          "source": {
+            "$ref": "#/$defs/source"
+          },
+          "captured_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "rag": {
+      "type": "string",
+      "enum": [
+        "green",
+        "amber",
+        "red",
+        "no_data"
+      ]
+    },
+    "action_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "condition",
+          "action"
+        ],
+        "properties": {
+          "condition": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "owner_role": {
+            "$ref": "#/$defs/role"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "status": {
+      "$ref": "#/$defs/status"
+    },
+    "exception": {
+      "$ref": "#/$defs/exception"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "patternProperties": {
+    "^x_": {}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "identified",
+        "researched",
+        "qualified",
+        "drafted",
+        "QA-passed",
+        "approved",
+        "attempted",
+        "sent",
+        "verified",
+        "replied",
+        "completed"
+      ],
+      "description": "Status vocabulary (ordered), defined in gtm-os/references/protocols/status-and-reporting.md. Verbatim tokens; note QA-passed."
+    },
+    "exception": {
+      "type": "string",
+      "enum": [
+        "on_hold",
+        "blocked",
+        "failed",
+        "skipped",
+        "disqualified",
+        "cancelled"
+      ],
+      "description": "Why an item stopped moving. status keeps the last stage reached. Defined in status-and-reporting.md."
+    },
+    "evidence_label": {
+      "type": "string",
+      "enum": [
+        "Proven",
+        "Inferred",
+        "Unknown"
+      ],
+      "description": "Defined in gtm-os/references/protocols/evidence-and-claims.md."
+    },
+    "claim_verdict": {
+      "type": "string",
+      "enum": [
+        "supported",
+        "partial",
+        "contradicted",
+        "not_found",
+        "unreachable"
+      ]
+    },
+    "source_tier": {
+      "type": "string",
+      "enum": [
+        "primary",
+        "official",
+        "secondary",
+        "vendor",
+        "forum"
+      ],
+      "description": "primary > official > secondary > vendor > forum."
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "orchestrator",
+        "approver",
+        "market-intel-analyst",
+        "customer-insights-analyst",
+        "gtm-strategist",
+        "prospector",
+        "qualification-analyst",
+        "copywriter",
+        "content-strategist",
+        "revops-analyst",
+        "qa-red-team",
+        "sales-strategist"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "description": "One piece of evidence. A quote is fetched from the source in this run, never taken from a search snippet or memory. Required when label is Proven.",
+      "required": [
+        "url",
+        "retrieved_at",
+        "label"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Source URL, or a data-room path for client-supplied material (e.g. 10_context/inputs/crm-export.csv)."
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Verbatim supporting passage (default at most 300 characters)."
+        },
+        "retrieved_at": {
+          "type": "string",
+          "description": "ISO-8601 date or date-time the agent read the source."
+        },
+        "label": {
+          "$ref": "#/$defs/evidence_label"
+        },
+        "title": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string",
+          "description": "Publication date or year as shown by the source."
+        },
+        "tier": {
+          "$ref": "#/$defs/source_tier"
+        },
+        "verdict": {
+          "$ref": "#/$defs/claim_verdict"
+        },
+        "source_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "label": {
+            "const": "Proven"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "then": {
+        "required": [
+          "quote"
+        ]
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "unit": {
+        "const": "currency"
+      }
+    },
+    "required": [
+      "unit"
+    ]
+  },
+  "then": {
+    "required": [
+      "currency"
+    ]
+  },
+  "examples": [
+    {
+      "id": "kpi-001",
+      "name": "Connection acceptance rate (14-day)",
+      "definition": "Share of verified connection invites accepted within 14 days of sending.",
+      "formula": "count(invites with outcome=accepted within 14d) / count(verified invites sent at least 14d ago)",
+      "unit": "percent",
+      "direction": "higher_is_better",
+      "level": "input",
+      "owner_role": "revops-analyst",
+      "data_source": {
+        "system": "Outreach log",
+        "connector": "data_room_log",
+        "location": "60_execution/linkedin-prospecting__outreach-log.jsonl",
+        "refresh": "Day 3, 7 and 14 after each send batch."
+      },
+      "cadence": "weekly",
+      "min_sample": 10,
+      "baseline": {
+        "value": null,
+        "period": "No prior campaign",
+        "label": "Unknown"
+      },
+      "target": {
+        "value": 30,
+        "by_date": "2027-01-15",
+        "rationale": "Illustrative client-set target; not a benchmark.",
+        "label": "Inferred"
+      },
+      "thresholds": {
+        "green": {
+          "operator": ">=",
+          "value": 30
+        },
+        "amber": {
+          "operator": "between",
+          "value": 20,
+          "value_max": 30
+        },
+        "red": {
+          "operator": "<=",
+          "value": 20
+        }
+      },
+      "actuals": [],
+      "rag": "no_data",
+      "action_rules": [
+        {
+          "condition": "red on 2 consecutive reads with n >= min_sample",
+          "action": "Pause sends; red-team segment and angle before the next batch.",
+          "owner_role": "orchestrator"
+        }
+      ],
+      "status": "approved",
+      "notes": "Illustrative example."
+    }
+  ]
+}

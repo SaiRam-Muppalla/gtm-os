@@ -1,0 +1,834 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gtm-os:schema:prospect",
+  "$comment": "GTM-OS schema v1.0.0. Vocabularies: gtm-os/references/protocols/status-and-reporting.md and evidence-and-claims.md. Collections are JSON arrays of these objects; logs are JSONL. Unknown fields go under x_<name>.",
+  "title": "Prospect",
+  "description": "A person at (or outside) a target account. Store only the fields the engagement needs. Join key on LinkedIn: slug. Raw: 20_research/<skill>__prospects-raw.json; scored: 30_analysis/<skill>__prospects-scored.json (JSON arrays).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "status",
+    "evidence"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "slug": {
+      "type": "string",
+      "description": "Lowercased profile slug (LinkedIn /in/<slug>); dedupe and join key."
+    },
+    "account_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Name as shown publicly. Examples must be fictional."
+    },
+    "headline": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string",
+      "description": "Current title."
+    },
+    "function": {
+      "type": "string"
+    },
+    "role_in_deal": {
+      "type": "string",
+      "enum": [
+        "economic_buyer",
+        "champion",
+        "technical_buyer",
+        "evaluator",
+        "user",
+        "influencer",
+        "procurement_legal",
+        "security_compliance",
+        "executive_sponsor",
+        "blocker",
+        "gatekeeper",
+        "unknown"
+      ]
+    },
+    "seniority": {
+      "type": "string",
+      "enum": [
+        "ic",
+        "manager",
+        "senior_manager",
+        "director",
+        "vp",
+        "c_level",
+        "founder_owner",
+        "unknown"
+      ]
+    },
+    "organization": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "segment": {
+      "type": "string"
+    },
+    "profile_url": {
+      "type": "string"
+    },
+    "business_email": {
+      "type": "string",
+      "description": "Only a published business address or one the client supplied with a basis. Never guessed without approval."
+    },
+    "degree": {
+      "type": "string",
+      "enum": [
+        "1st",
+        "2nd",
+        "3rd",
+        "3rd+",
+        "out_of_network",
+        "unknown"
+      ]
+    },
+    "button_state": {
+      "type": "string",
+      "enum": [
+        "Connect",
+        "Follow",
+        "Message",
+        "Pending",
+        "Unknown"
+      ],
+      "description": "As seen on the result card or profile."
+    },
+    "connect_in_more": {
+      "type": "boolean",
+      "description": "Connect sits under More (Follow-mode profile)."
+    },
+    "premium_hint": {
+      "type": "boolean",
+      "description": "Card or dialog mentions Premium or InMail. Never act on a Premium-labeled option."
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 600,
+            "description": "Free-text evidence (e.g. result-card text, max 400 characters). Counts as Unknown until a source object backs it."
+          },
+          {
+            "type": "object",
+            "required": [
+              "detail"
+            ],
+            "properties": {
+              "detail": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string",
+                "maxLength": 600
+              },
+              "retrieved_at": {
+                "type": "string"
+              },
+              "label": {
+                "$ref": "#/$defs/evidence_label"
+              },
+              "confidence": {
+                "$ref": "#/$defs/legacy_confidence"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "minItems": 1
+    },
+    "source": {
+      "type": "string",
+      "description": "Origin of the record: first-seen search string, list name or referral."
+    },
+    "search_method": {
+      "type": "string",
+      "enum": [
+        "account_based",
+        "keyword",
+        "referral",
+        "inbound",
+        "client_list",
+        "other"
+      ]
+    },
+    "personalization_hook": {
+      "type": "object",
+      "required": [
+        "detail",
+        "source"
+      ],
+      "properties": {
+        "detail": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      },
+      "additionalProperties": false,
+      "description": "One verifiable detail from the person's own public profile or posts."
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Equals fit_score.total when fit_score is present."
+    },
+    "fit_score": {
+      "$ref": "#/$defs/score_block"
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "hold",
+        "unscored"
+      ]
+    },
+    "disqualifiers_applied": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/disqualifier_check"
+      }
+    },
+    "dedupe": {
+      "type": "object",
+      "required": [
+        "key",
+        "prior_contact"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "checked_against": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "prior_contact": {
+          "type": "boolean"
+        },
+        "prior_contact_ref": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "jurisdiction": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 of the person's location, or 'unknown' (unknown means hold)."
+    },
+    "contact_basis": {
+      "$ref": "#/$defs/contact_basis"
+    },
+    "channels_permitted": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "linkedin",
+          "email",
+          "phone",
+          "whatsapp",
+          "sms",
+          "x",
+          "other"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "suppressed": {
+      "type": "boolean",
+      "description": "Opted out, on the suppression list or excluded by the profile. Never contact."
+    },
+    "evidence_label": {
+      "$ref": "#/$defs/evidence_label"
+    },
+    "confidence": {
+      "$ref": "#/$defs/legacy_confidence"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "seen_at": {
+      "type": "string"
+    },
+    "last_verified_at": {
+      "type": "string",
+      "description": "Last on-profile re-verification of role and button state."
+    },
+    "data_as_of": {
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/status"
+    },
+    "exception": {
+      "$ref": "#/$defs/exception"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "committee": {
+      "type": "object",
+      "description": "Buying-committee assessment (see gtm-frameworks/references/buying-committee-mapping.md). Hypotheses until evidenced; label via evidence_label.",
+      "additionalProperties": false,
+      "properties": {
+        "power": {
+          "type": "string",
+          "enum": [
+            "decision",
+            "veto",
+            "influence",
+            "none",
+            "unknown"
+          ]
+        },
+        "interest": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low",
+            "unknown"
+          ]
+        },
+        "stance": {
+          "type": "string",
+          "enum": [
+            "champion",
+            "supporter",
+            "neutral",
+            "skeptic",
+            "blocker",
+            "unknown"
+          ]
+        },
+        "cares_about": {
+          "type": "string",
+          "description": "The metric or outcome this person is measured on."
+        }
+      }
+    }
+  },
+  "patternProperties": {
+    "^x_": {}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "identified",
+        "researched",
+        "qualified",
+        "drafted",
+        "QA-passed",
+        "approved",
+        "attempted",
+        "sent",
+        "verified",
+        "replied",
+        "completed"
+      ],
+      "description": "Status vocabulary (ordered), defined in gtm-os/references/protocols/status-and-reporting.md. Verbatim tokens; note QA-passed."
+    },
+    "exception": {
+      "type": "string",
+      "enum": [
+        "on_hold",
+        "blocked",
+        "failed",
+        "skipped",
+        "disqualified",
+        "cancelled"
+      ],
+      "description": "Why an item stopped moving. status keeps the last stage reached. Defined in status-and-reporting.md."
+    },
+    "evidence_label": {
+      "type": "string",
+      "enum": [
+        "Proven",
+        "Inferred",
+        "Unknown"
+      ],
+      "description": "Defined in gtm-os/references/protocols/evidence-and-claims.md."
+    },
+    "legacy_confidence": {
+      "type": "string",
+      "enum": [
+        "Confirmed",
+        "Likely",
+        "Unverified"
+      ],
+      "description": "Legacy alias: Confirmed = Proven, Likely = Inferred, Unverified = Unknown. Write label/evidence_label too."
+    },
+    "claim_verdict": {
+      "type": "string",
+      "enum": [
+        "supported",
+        "partial",
+        "contradicted",
+        "not_found",
+        "unreachable"
+      ]
+    },
+    "source_tier": {
+      "type": "string",
+      "enum": [
+        "primary",
+        "official",
+        "secondary",
+        "vendor",
+        "forum"
+      ],
+      "description": "primary > official > secondary > vendor > forum."
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "orchestrator",
+        "approver",
+        "market-intel-analyst",
+        "customer-insights-analyst",
+        "gtm-strategist",
+        "prospector",
+        "qualification-analyst",
+        "copywriter",
+        "content-strategist",
+        "revops-analyst",
+        "qa-red-team",
+        "sales-strategist"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "description": "One piece of evidence. A quote is fetched from the source in this run, never taken from a search snippet or memory. Required when label is Proven.",
+      "required": [
+        "url",
+        "retrieved_at",
+        "label"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Source URL, or a data-room path for client-supplied material (e.g. 10_context/inputs/crm-export.csv)."
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Verbatim supporting passage (default at most 300 characters)."
+        },
+        "retrieved_at": {
+          "type": "string",
+          "description": "ISO-8601 date or date-time the agent read the source."
+        },
+        "label": {
+          "$ref": "#/$defs/evidence_label"
+        },
+        "title": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string",
+          "description": "Publication date or year as shown by the source."
+        },
+        "tier": {
+          "$ref": "#/$defs/source_tier"
+        },
+        "verdict": {
+          "$ref": "#/$defs/claim_verdict"
+        },
+        "source_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "label": {
+            "const": "Proven"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "then": {
+        "required": [
+          "quote"
+        ]
+      }
+    },
+    "score_block": {
+      "type": "object",
+      "description": "Scorecard result. total = sum(components.score) + sum(penalties.points), floored at 0. Compute with [CODE].",
+      "required": [
+        "total",
+        "components"
+      ],
+      "properties": {
+        "total": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "scorecard_version": {
+          "type": "string",
+          "description": "Scorecard ID@version recorded in 00_engagement/brief.md."
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "criterion",
+              "score",
+              "reason"
+            ],
+            "properties": {
+              "criterion": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "Max points; weights sum to 100."
+              },
+              "score": {
+                "type": "number",
+                "minimum": 0
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 3
+              },
+              "source_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "penalties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "reason",
+              "points"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "points": {
+                "type": "number",
+                "maximum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "scored_by": {
+          "$ref": "#/$defs/role"
+        },
+        "scored_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "disqualifier_check": {
+      "type": "object",
+      "required": [
+        "rule",
+        "result"
+      ],
+      "properties": {
+        "rule": {
+          "type": "string"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "clear",
+            "disqualified",
+            "borderline"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "contact_basis": {
+      "type": "string",
+      "enum": [
+        "consent",
+        "legitimate_interest",
+        "existing_relationship",
+        "published_business_address",
+        "platform_native_connection",
+        "inbound_request",
+        "warm_introduction",
+        "none",
+        "unknown"
+      ],
+      "description": "Basis for contacting this person on this channel. unknown or none means hold. See outbound-sequences/references/compliance.md."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "tier": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          }
+        },
+        "required": [
+          "tier"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "score"
+            ]
+          },
+          {
+            "required": [
+              "fit_score"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "approved",
+              "attempted",
+              "sent",
+              "verified",
+              "replied",
+              "completed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "contact_basis"
+        ],
+        "properties": {
+          "contact_basis": {
+            "not": {
+              "enum": [
+                "none",
+                "unknown"
+              ]
+            }
+          },
+          "suppressed": {
+            "const": false
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "id": "pr-001",
+      "slug": "illustrative-dana-okafor",
+      "account_id": "acc-001",
+      "name": "Dana Okafor (Illustrative)",
+      "headline": "Head of Revenue Operations at Harbrook Freight Systems",
+      "role": "Head of Revenue Operations",
+      "function": "Revenue operations",
+      "role_in_deal": "champion",
+      "seniority": "director",
+      "organization": "Harbrook Freight Systems (Illustrative)",
+      "location": "Pune, India",
+      "segment": "Mid-size freight operators",
+      "profile_url": "https://social.example.com/in/illustrative-dana-okafor",
+      "degree": "2nd",
+      "button_state": "Connect",
+      "connect_in_more": false,
+      "premium_hint": false,
+      "evidence": [
+        "Head of Revenue Operations at Harbrook Freight Systems | Pune",
+        {
+          "detail": "Rebuilding pipeline reporting for two regions",
+          "url": "https://social.example.com/in/illustrative-dana-okafor",
+          "quote": "Rebuilding our pipeline reporting for two regions.",
+          "retrieved_at": "2026-11-20",
+          "label": "Proven"
+        }
+      ],
+      "source": "Harbrook revenue operations",
+      "search_method": "account_based",
+      "personalization_hook": {
+        "detail": "Rebuilding pipeline reporting for two regions",
+        "source": {
+          "url": "https://social.example.com/in/illustrative-dana-okafor",
+          "quote": "Head of Revenue Operations at Harbrook Freight Systems. Rebuilding our pipeline reporting for two regions.",
+          "retrieved_at": "2026-11-20T10:00:00+05:30",
+          "label": "Proven",
+          "title": "Public profile (Illustrative)",
+          "tier": "primary",
+          "verdict": "supported"
+        }
+      },
+      "score": 81,
+      "fit_score": {
+        "total": 81,
+        "scorecard_version": "qual-default@1.0.0",
+        "scored_by": "qualification-analyst",
+        "scored_at": "2026-11-20T10:00:00+05:30",
+        "penalties": [],
+        "components": [
+          {
+            "criterion": "ICP fit",
+            "weight": 25,
+            "score": 22,
+            "reason": "RevOps head at an ICP account."
+          },
+          {
+            "criterion": "Authority",
+            "weight": 20,
+            "score": 16,
+            "reason": "Owns reporting tools."
+          },
+          {
+            "criterion": "Need or trigger",
+            "weight": 20,
+            "score": 18,
+            "reason": "States an active reporting rebuild.",
+            "source_refs": [
+              "https://social.example.com/in/illustrative-dana-okafor"
+            ]
+          },
+          {
+            "criterion": "Market fit",
+            "weight": 15,
+            "score": 12,
+            "reason": "In the priority region."
+          },
+          {
+            "criterion": "Reachability",
+            "weight": 10,
+            "score": 7,
+            "reason": "2nd degree, Connect visible."
+          },
+          {
+            "criterion": "Strategic value",
+            "weight": 10,
+            "score": 6,
+            "reason": "Active in an operations community."
+          }
+        ]
+      },
+      "tier": "A",
+      "disqualifiers_applied": [
+        {
+          "rule": "Already connected, pending or contacted",
+          "result": "clear"
+        },
+        {
+          "rule": "Competitor seller with no buying role",
+          "result": "clear"
+        }
+      ],
+      "dedupe": {
+        "key": "illustrative-dana-okafor",
+        "checked_against": [
+          "60_execution/linkedin-prospecting__outreach-log.jsonl"
+        ],
+        "prior_contact": false
+      },
+      "jurisdiction": "IN",
+      "contact_basis": "platform_native_connection",
+      "channels_permitted": [
+        "linkedin"
+      ],
+      "suppressed": false,
+      "evidence_label": "Proven",
+      "confidence": "Confirmed",
+      "sources": [
+        {
+          "url": "https://social.example.com/in/illustrative-dana-okafor",
+          "quote": "Head of Revenue Operations at Harbrook Freight Systems. Rebuilding our pipeline reporting for two regions.",
+          "retrieved_at": "2026-11-20T10:00:00+05:30",
+          "label": "Proven",
+          "title": "Public profile (Illustrative)",
+          "tier": "primary",
+          "verdict": "supported"
+        }
+      ],
+      "seen_at": "2026-11-20",
+      "last_verified_at": "2026-11-24",
+      "data_as_of": "2026-11-24",
+      "status": "approved",
+      "created_at": "2026-11-20T10:00:00+05:30",
+      "updated_at": "2026-11-21T15:30:00+05:30"
+    }
+  ]
+}

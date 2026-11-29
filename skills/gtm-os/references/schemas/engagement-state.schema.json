@@ -1,0 +1,872 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gtm-os:schema:engagement-state",
+  "$comment": "GTM-OS schema v1.0.0. Vocabularies: gtm-os/references/protocols/status-and-reporting.md and evidence-and-claims.md. Collections are JSON arrays of these objects; logs are JSONL. Unknown fields go under x_<name>.",
+  "title": "Engagement state",
+  "description": "Machine-readable state of one engagement at 00_engagement/state.json. Single writer: the orchestrator. Update rules in gtm-os/references/protocols/data-room.md.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "engagement_id",
+    "slug",
+    "client",
+    "objective",
+    "mode",
+    "lifecycle",
+    "phase",
+    "gates",
+    "work_items",
+    "counts_by_status",
+    "approvals",
+    "blockers",
+    "version",
+    "updated_at",
+    "updated_by"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "engagement_id": {
+      "type": "string",
+      "pattern": "^eng-[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "<client>-<objective>-<yyyymm>; folder under workspace/."
+    },
+    "client": {
+      "type": "object",
+      "required": [
+        "name",
+        "profile_path",
+        "approver"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "profile_path": {
+          "type": "string",
+          "description": "profiles/<client>.md; snapshot at 10_context/client-profile.md."
+        },
+        "profile_version": {
+          "type": "string"
+        },
+        "approver": {
+          "type": "string",
+          "description": "Approvals owner from the profile; default the requesting user."
+        }
+      },
+      "additionalProperties": false
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 10
+    },
+    "decision_supported": {
+      "type": "string"
+    },
+    "success_criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric",
+          "target"
+        ],
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "by_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "kpi_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+            "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "consult",
+        "execute",
+        "consult_execute"
+      ]
+    },
+    "scale": {
+      "type": "string",
+      "enum": [
+        "single_task",
+        "workstream",
+        "full_engagement"
+      ]
+    },
+    "lifecycle": {
+      "type": "string",
+      "enum": [
+        "scoping",
+        "active",
+        "on_hold",
+        "blocked",
+        "closing",
+        "closed"
+      ]
+    },
+    "phase": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6,
+      "description": "engagement-lifecycle phase 0-6."
+    },
+    "current_gate": {
+      "type": "string",
+      "pattern": "^(EG[0-6]|G[0-7])$",
+      "description": "EG0-EG6 engagement-lifecycle phase gates; G0-G7 multi-agent-team workstream gates."
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(EG[0-6]|G[0-7])$",
+            "description": "EG0-EG6 engagement-lifecycle phase gates; G0-G7 multi-agent-team workstream gates."
+          },
+          "name": {
+            "type": "string"
+          },
+          "workstream": {
+            "type": "string",
+            "description": "Workstream or skill the G-gate belongs to; omit for EG gates."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "passed",
+              "failed",
+              "waived",
+              "blocked",
+              "not_applicable"
+            ]
+          },
+          "exit_criteria": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence_path": {
+            "type": "string"
+          },
+          "checked_by": {
+            "$ref": "#/$defs/role"
+          },
+          "decided_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decision_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+            "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "passed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "evidence_path",
+                "checked_by",
+                "decided_at"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "waived"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "decision_id"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "work_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "skill",
+          "owner_role",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+            "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+          },
+          "title": {
+            "type": "string"
+          },
+          "skill": {
+            "type": "string",
+            "enum": [
+              "gtm-os",
+              "engagement-lifecycle",
+              "gtm-diagnostic",
+              "multi-agent-team",
+              "qa-red-team",
+              "gtm-frameworks",
+              "gtm-templates",
+              "gtm-strategy",
+              "market-intelligence",
+              "customer-research",
+              "positioning-messaging",
+              "content-thought-leadership",
+              "demand-generation",
+              "campaigns-launches",
+              "conversion-retention",
+              "analytics-roi",
+              "gtm-operations",
+              "account-research-prospecting",
+              "outbound-sequences",
+              "sales-execution",
+              "partner-channel-gtm",
+              "linkedin-content-engine",
+              "linkedin-prospecting",
+              "linkedin-presence"
+            ]
+          },
+          "owner_role": {
+            "$ref": "#/$defs/role"
+          },
+          "status": {
+            "$ref": "#/$defs/status"
+          },
+          "exception": {
+            "$ref": "#/$defs/exception"
+          },
+          "artifact_path": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "blocker_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+            "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "counts_by_status": {
+      "type": "object",
+      "description": "Tracked items per status token; exceptions counted under their exception token.",
+      "propertyNames": {
+        "enum": [
+          "identified",
+          "researched",
+          "qualified",
+          "drafted",
+          "QA-passed",
+          "approved",
+          "attempted",
+          "sent",
+          "verified",
+          "replied",
+          "completed",
+          "on_hold",
+          "blocked",
+          "failed",
+          "skipped",
+          "disqualified",
+          "cancelled"
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "scope",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+            "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+          },
+          "scope": {
+            "type": "string"
+          },
+          "package_path": {
+            "type": "string"
+          },
+          "item_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "granted",
+              "denied",
+              "expired",
+              "revoked",
+              "consumed"
+            ]
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "granted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paid_feature": {
+            "type": "boolean"
+          },
+          "second_confirmation_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "paid_feature": {
+              "const": true
+            },
+            "status": {
+              "const": "granted"
+            }
+          },
+          "required": [
+            "paid_feature",
+            "status"
+          ]
+        },
+        "then": {
+          "required": [
+            "second_confirmation_at"
+          ]
+        }
+      }
+    },
+    "open_assumption_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+        "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "description",
+          "class",
+          "opened_at",
+          "needs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+            "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+          },
+          "description": {
+            "type": "string"
+          },
+          "class": {
+            "type": "string",
+            "enum": [
+              "technical",
+              "contextual",
+              "informational",
+              "procedural",
+              "permission"
+            ]
+          },
+          "opened_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "owner": {
+            "$ref": "#/$defs/role"
+          },
+          "needs": {
+            "type": "string",
+            "description": "Exactly what unblocks it."
+          },
+          "resolved_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "channel_constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "channel",
+          "account_tier",
+          "checked_at"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "linkedin",
+              "email",
+              "phone",
+              "whatsapp",
+              "sms",
+              "x",
+              "other"
+            ]
+          },
+          "account_owner": {
+            "type": "string"
+          },
+          "account_tier": {
+            "type": "string",
+            "enum": [
+              "free",
+              "premium",
+              "unknown"
+            ]
+          },
+          "note_char_limit": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "premium_label_seen": {
+            "type": "boolean"
+          },
+          "note_quota_remaining": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "pending_invites": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "daily_cap": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "weekly_cap": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "other_session_sending": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "unknown"
+            ]
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "Recorded at G0 by inspection, never assumed."
+    },
+    "lane_table_path": {
+      "type": "string"
+    },
+    "next_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "action",
+          "owner"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "due": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "last_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "tool_calls_since": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Increment by 1 on every write."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_by": {
+      "$ref": "#/$defs/role"
+    }
+  },
+  "patternProperties": {
+    "^x_": {}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "identified",
+        "researched",
+        "qualified",
+        "drafted",
+        "QA-passed",
+        "approved",
+        "attempted",
+        "sent",
+        "verified",
+        "replied",
+        "completed"
+      ],
+      "description": "Status vocabulary (ordered), defined in gtm-os/references/protocols/status-and-reporting.md. Verbatim tokens; note QA-passed."
+    },
+    "exception": {
+      "type": "string",
+      "enum": [
+        "on_hold",
+        "blocked",
+        "failed",
+        "skipped",
+        "disqualified",
+        "cancelled"
+      ],
+      "description": "Why an item stopped moving. status keeps the last stage reached. Defined in status-and-reporting.md."
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "orchestrator",
+        "approver",
+        "market-intel-analyst",
+        "customer-insights-analyst",
+        "gtm-strategist",
+        "prospector",
+        "qualification-analyst",
+        "copywriter",
+        "content-strategist",
+        "revops-analyst",
+        "qa-red-team",
+        "sales-strategist"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "schema_version": "1.0.0",
+      "engagement_id": "eng-quillfield-outbound-202611",
+      "slug": "quillfield-outbound-202611",
+      "client": {
+        "name": "Quillfield Analytics (Illustrative)",
+        "profile_path": "profiles/quillfield-analytics.md",
+        "profile_version": "1.2.0",
+        "approver": "Founder (Illustrative)"
+      },
+      "objective": "Create 5 qualified opportunities with RevOps leaders at mid-size freight operators by 2027-01-31.",
+      "decision_supported": "Whether mid-size freight becomes the Q1 beachhead.",
+      "success_criteria": [
+        {
+          "metric": "Qualified opportunities",
+          "target": "5",
+          "by_date": "2027-01-31",
+          "kpi_id": "kpi-002"
+        }
+      ],
+      "mode": "consult_execute",
+      "scale": "workstream",
+      "lifecycle": "active",
+      "phase": 4,
+      "current_gate": "G6",
+      "gates": [
+        {
+          "id": "EG0",
+          "name": "Intake and scoping",
+          "status": "passed",
+          "evidence_path": "00_engagement/status.md#eg0",
+          "checked_by": "orchestrator",
+          "decided_at": "2026-11-20T10:00:00+05:30"
+        },
+        {
+          "id": "EG1",
+          "name": "Diagnose",
+          "status": "passed",
+          "evidence_path": "00_engagement/status.md#eg1",
+          "checked_by": "orchestrator",
+          "decided_at": "2026-11-20T10:00:00+05:30"
+        },
+        {
+          "id": "EG2",
+          "name": "Design",
+          "status": "passed",
+          "evidence_path": "00_engagement/status.md#eg2",
+          "checked_by": "orchestrator",
+          "decided_at": "2026-11-20T10:00:00+05:30"
+        },
+        {
+          "id": "EG3",
+          "name": "Plan",
+          "status": "passed",
+          "evidence_path": "00_engagement/status.md#eg3",
+          "checked_by": "orchestrator",
+          "decided_at": "2026-11-20T10:00:00+05:30"
+        },
+        {
+          "id": "G0",
+          "name": "Intake and constraints",
+          "workstream": "linkedin-prospecting",
+          "status": "passed",
+          "evidence_path": "00_engagement/status.md#g0",
+          "checked_by": "orchestrator",
+          "decided_at": "2026-11-21T15:30:00+05:30"
+        },
+        {
+          "id": "G1",
+          "name": "Intel",
+          "workstream": "linkedin-prospecting",
+          "status": "passed",
+          "evidence_path": "00_engagement/status.md#g1",
+          "checked_by": "orchestrator",
+          "decided_at": "2026-11-21T15:30:00+05:30"
+        },
+        {
+          "id": "G2",
+          "name": "Discovery",
+          "workstream": "linkedin-prospecting",
+          "status": "passed",
+          "evidence_path": "00_engagement/status.md#g2",
+          "checked_by": "orchestrator",
+          "decided_at": "2026-11-21T15:30:00+05:30"
+        },
+        {
+          "id": "G3",
+          "name": "Qualified",
+          "workstream": "linkedin-prospecting",
+          "status": "passed",
+          "evidence_path": "00_engagement/status.md#g3",
+          "checked_by": "orchestrator",
+          "decided_at": "2026-11-21T15:30:00+05:30"
+        },
+        {
+          "id": "G4",
+          "name": "Assets QA-passed",
+          "workstream": "linkedin-prospecting",
+          "status": "passed",
+          "evidence_path": "00_engagement/status.md#g4",
+          "checked_by": "orchestrator",
+          "decided_at": "2026-11-21T15:30:00+05:30"
+        },
+        {
+          "id": "G5",
+          "name": "Consolidated approval",
+          "workstream": "linkedin-prospecting",
+          "status": "passed",
+          "evidence_path": "00_engagement/status.md#g5",
+          "checked_by": "orchestrator",
+          "decided_at": "2026-11-21T15:30:00+05:30"
+        },
+        {
+          "id": "G6",
+          "name": "Serial execution",
+          "workstream": "linkedin-prospecting",
+          "status": "open"
+        },
+        {
+          "id": "G7",
+          "name": "Verify and retro",
+          "workstream": "linkedin-prospecting",
+          "status": "open"
+        }
+      ],
+      "work_items": [
+        {
+          "id": "W-007",
+          "title": "Send approved connection notes",
+          "skill": "linkedin-prospecting",
+          "owner_role": "orchestrator",
+          "status": "attempted",
+          "artifact_path": "60_execution/linkedin-prospecting__outreach-log.jsonl",
+          "schema": "outreach-log",
+          "updated_at": "2026-11-24T16:05:00+05:30"
+        }
+      ],
+      "counts_by_status": {
+        "identified": 85,
+        "qualified": 49,
+        "QA-passed": 49,
+        "approved": 39,
+        "verified": 18,
+        "disqualified": 36
+      },
+      "approvals": [
+        {
+          "id": "AP-001",
+          "scope": "39 connection notes to Tier A/B, one per organization, founder account, 2026-11-24 to 2026-12-05, max 20 a day",
+          "package_path": "50_assets/linkedin-prospecting__approval-package-AP-001.md",
+          "item_count": 39,
+          "status": "granted",
+          "requested_at": "2026-11-21T15:30:00+05:30",
+          "granted_at": "2026-11-21T15:30:00+05:30",
+          "expires_at": "2026-12-05T23:59:00+05:30",
+          "paid_feature": false
+        }
+      ],
+      "open_assumption_ids": [
+        "A-001"
+      ],
+      "blockers": [],
+      "channel_constraints": [
+        {
+          "channel": "linkedin",
+          "account_owner": "Founder (Illustrative)",
+          "account_tier": "free",
+          "note_char_limit": 200,
+          "premium_label_seen": false,
+          "note_quota_remaining": null,
+          "pending_invites": 140,
+          "daily_cap": 20,
+          "weekly_cap": 80,
+          "other_session_sending": "no",
+          "checked_at": "2026-11-20T10:00:00+05:30",
+          "evidence": "Opened one invite dialog and cancelled without sending; 200-character counter shown; no Premium label."
+        }
+      ],
+      "lane_table_path": "00_engagement/brief.md",
+      "next_actions": [
+        {
+          "action": "Send the next 7 approved notes and verify each",
+          "owner": "orchestrator",
+          "due": "2026-11-25"
+        }
+      ],
+      "checkpoint": {
+        "last_at": "2026-11-24T16:05:00+05:30",
+        "tool_calls_since": 12,
+        "note": "18 of 39 verified."
+      },
+      "version": 23,
+      "updated_at": "2026-11-24T16:05:00+05:30",
+      "updated_by": "orchestrator"
+    }
+  ]
+}

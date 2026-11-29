@@ -1,0 +1,440 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gtm-os:schema:outreach-log",
+  "$comment": "GTM-OS schema v1.0.0. Vocabularies: gtm-os/references/protocols/status-and-reporting.md and evidence-and-claims.md. Collections are JSON arrays of these objects; logs are JSONL. Unknown fields go under x_<name>.",
+  "title": "Outreach and publish log entry",
+  "description": "One JSONL line per external action attempt or observed outcome, appended to 60_execution/<skill>__outreach-log.jsonl (or __send-log, __publish-log, __replies). Append-only: corrections are new lines with supersedes. Write the line before the next action.",
+  "type": "object",
+  "required": [
+    "at",
+    "channel",
+    "action",
+    "status",
+    "operator"
+  ],
+  "properties": {
+    "log_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the action or observation happened."
+    },
+    "engagement_id": {
+      "type": "string"
+    },
+    "prospect_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "slug": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "organization": {
+      "type": "string"
+    },
+    "account_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "message_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "content_item_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "linkedin",
+        "email",
+        "phone",
+        "whatsapp",
+        "sms",
+        "x",
+        "other"
+      ]
+    },
+    "account_used": {
+      "type": "string",
+      "description": "Which client account or session acted."
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "invite_sent",
+        "message_sent",
+        "email_sent",
+        "follow_up_sent",
+        "comment_posted",
+        "post_scheduled",
+        "post_published",
+        "invite_withdrawn",
+        "outcome_observed",
+        "skipped",
+        "limit_hit"
+      ]
+    },
+    "variant": {
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/status"
+    },
+    "exception": {
+      "$ref": "#/$defs/exception"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "none",
+        "accepted",
+        "followed_up",
+        "replied_positive",
+        "replied_neutral",
+        "replied_negative",
+        "meeting_booked",
+        "opportunity_created",
+        "declined",
+        "withdrawn",
+        "opted_out",
+        "bounced"
+      ]
+    },
+    "approval_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "approved_text_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 hex of the exact UTF-8 text with line endings normalized to \\n."
+    },
+    "text_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 hex of the exact UTF-8 text with line endings normalized to \\n."
+    },
+    "hash_match": {
+      "type": "boolean"
+    },
+    "contact_basis": {
+      "$ref": "#/$defs/contact_basis"
+    },
+    "channels_permitted": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "linkedin",
+          "email",
+          "phone",
+          "whatsapp",
+          "sms",
+          "x",
+          "other"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "evidence": {
+      "type": "string",
+      "description": "What was seen on screen or in the receipt."
+    },
+    "verification": {
+      "type": "object",
+      "required": [
+        "method"
+      ],
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "on_screen_confirmation",
+            "sent_items_page",
+            "api_receipt",
+            "scheduled_list_extract",
+            "email_sent_folder",
+            "none"
+          ]
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "class",
+        "message"
+      ],
+      "properties": {
+        "class": {
+          "type": "string",
+          "enum": [
+            "technical",
+            "contextual",
+            "informational",
+            "procedural",
+            "permission"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "pace": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "sends_today": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sends_this_week": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "operator": {
+      "type": "string",
+      "description": "Role or person who acted; sends are by the orchestrator."
+    },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "patternProperties": {
+    "^x_": {}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "identified",
+        "researched",
+        "qualified",
+        "drafted",
+        "QA-passed",
+        "approved",
+        "attempted",
+        "sent",
+        "verified",
+        "replied",
+        "completed"
+      ],
+      "description": "Status vocabulary (ordered), defined in gtm-os/references/protocols/status-and-reporting.md. Verbatim tokens; note QA-passed."
+    },
+    "exception": {
+      "type": "string",
+      "enum": [
+        "on_hold",
+        "blocked",
+        "failed",
+        "skipped",
+        "disqualified",
+        "cancelled"
+      ],
+      "description": "Why an item stopped moving. status keeps the last stage reached. Defined in status-and-reporting.md."
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "orchestrator",
+        "approver",
+        "market-intel-analyst",
+        "customer-insights-analyst",
+        "gtm-strategist",
+        "prospector",
+        "qualification-analyst",
+        "copywriter",
+        "content-strategist",
+        "revops-analyst",
+        "qa-red-team",
+        "sales-strategist"
+      ]
+    },
+    "contact_basis": {
+      "type": "string",
+      "enum": [
+        "consent",
+        "legitimate_interest",
+        "existing_relationship",
+        "published_business_address",
+        "platform_native_connection",
+        "inbound_request",
+        "warm_introduction",
+        "none",
+        "unknown"
+      ],
+      "description": "Basis for contacting this person on this channel. unknown or none means hold. See outbound-sequences/references/compliance.md."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "enum": [
+              "invite_sent",
+              "message_sent",
+              "email_sent",
+              "follow_up_sent",
+              "comment_posted",
+              "post_scheduled",
+              "post_published"
+            ]
+          },
+          "status": {
+            "enum": [
+              "sent",
+              "verified"
+            ]
+          }
+        },
+        "required": [
+          "action",
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "approval_id",
+          "approved_text_hash",
+          "text_hash",
+          "hash_match",
+          "contact_basis",
+          "evidence"
+        ],
+        "properties": {
+          "hash_match": {
+            "const": true
+          },
+          "contact_basis": {
+            "not": {
+              "enum": [
+                "none",
+                "unknown"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "verified"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "verification"
+        ],
+        "properties": {
+          "verification": {
+            "required": [
+              "method",
+              "verified_at"
+            ],
+            "properties": {
+              "method": {
+                "not": {
+                  "const": "none"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "exception": {
+            "const": "failed"
+          }
+        },
+        "required": [
+          "exception"
+        ]
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      }
+    }
+  ],
+  "examples": [
+    {
+      "log_id": "log-001",
+      "at": "2026-11-24T16:05:00+05:30",
+      "engagement_id": "eng-quillfield-outbound-202611",
+      "prospect_id": "pr-001",
+      "slug": "illustrative-dana-okafor",
+      "name": "Dana Okafor (Illustrative)",
+      "organization": "Harbrook Freight Systems (Illustrative)",
+      "account_id": "acc-001",
+      "message_id": "msg-001",
+      "channel": "linkedin",
+      "account_used": "client founder profile (Illustrative)",
+      "action": "invite_sent",
+      "variant": "A",
+      "status": "verified",
+      "outcome": "none",
+      "approval_id": "AP-001",
+      "approved_text_hash": "77dba095a44e31be08edd3acfe41a82c7a3950d5df672b4b18d5cb46d4c172a4",
+      "text_hash": "77dba095a44e31be08edd3acfe41a82c7a3950d5df672b4b18d5cb46d4c172a4",
+      "hash_match": true,
+      "contact_basis": "platform_native_connection",
+      "channels_permitted": [
+        "linkedin"
+      ],
+      "evidence": "Name and note text checked on screen before Send; button changed to Pending.",
+      "verification": {
+        "method": "on_screen_confirmation",
+        "verified_at": "2026-11-24T16:05:00+05:30"
+      },
+      "pace": {
+        "sends_today": 7,
+        "sends_this_week": 18
+      },
+      "operator": "orchestrator"
+    }
+  ]
+}

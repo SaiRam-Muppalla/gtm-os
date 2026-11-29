@@ -1,0 +1,586 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gtm-os:schema:message",
+  "$comment": "GTM-OS schema v1.0.0. Vocabularies: gtm-os/references/protocols/status-and-reporting.md and evidence-and-claims.md. Collections are JSON arrays of these objects; logs are JSONL. Unknown fields go under x_<name>.",
+  "title": "Message",
+  "description": "One outbound message draft (connection note, DM, email, comment, call script). Collection: 50_assets/<skill>__messages.json (JSON array). Text is frozen by approval.text_sha256.",
+  "type": "object",
+  "required": [
+    "id",
+    "channel",
+    "text",
+    "char_count",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "prospect_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "slug": {
+      "type": "string"
+    },
+    "account_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "linkedin_connection_note",
+        "linkedin_message",
+        "email",
+        "whatsapp",
+        "sms",
+        "phone_script",
+        "x_dm",
+        "comment",
+        "other"
+      ]
+    },
+    "sequence": {
+      "type": "string"
+    },
+    "touch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "send_after_days": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "segment": {
+      "type": "string"
+    },
+    "angle": {
+      "type": "string"
+    },
+    "variant": {
+      "type": "string",
+      "description": "Variant ID for testing, e.g. A or B."
+    },
+    "subject": {
+      "type": "string",
+      "description": "Email only; never deceptive."
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact text with merge values rendered."
+    },
+    "char_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "len(text) computed with [CODE]."
+    },
+    "char_limit": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "text_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 hex of the exact UTF-8 text with line endings normalized to \\n."
+    },
+    "signoff": {
+      "type": "string"
+    },
+    "links_included": {
+      "type": "boolean"
+    },
+    "personalization": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "detail",
+          "source_url"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "retrieved_at": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "cta": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "question",
+            "resource_offer",
+            "meeting_request",
+            "soft_connect",
+            "none"
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "contact_basis": {
+      "$ref": "#/$defs/contact_basis"
+    },
+    "author_role": {
+      "$ref": "#/$defs/role"
+    },
+    "qa_scores": {
+      "type": "object",
+      "description": "Criterion -> integer 1-5 from the message rubric.",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      }
+    },
+    "qa": {
+      "$ref": "#/$defs/qa_ref"
+    },
+    "approval": {
+      "$ref": "#/$defs/approval_ref"
+    },
+    "status": {
+      "$ref": "#/$defs/status"
+    },
+    "exception": {
+      "$ref": "#/$defs/exception"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+      "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "patternProperties": {
+    "^x_": {}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "identified",
+        "researched",
+        "qualified",
+        "drafted",
+        "QA-passed",
+        "approved",
+        "attempted",
+        "sent",
+        "verified",
+        "replied",
+        "completed"
+      ],
+      "description": "Status vocabulary (ordered), defined in gtm-os/references/protocols/status-and-reporting.md. Verbatim tokens; note QA-passed."
+    },
+    "exception": {
+      "type": "string",
+      "enum": [
+        "on_hold",
+        "blocked",
+        "failed",
+        "skipped",
+        "disqualified",
+        "cancelled"
+      ],
+      "description": "Why an item stopped moving. status keeps the last stage reached. Defined in status-and-reporting.md."
+    },
+    "evidence_label": {
+      "type": "string",
+      "enum": [
+        "Proven",
+        "Inferred",
+        "Unknown"
+      ],
+      "description": "Defined in gtm-os/references/protocols/evidence-and-claims.md."
+    },
+    "claim_verdict": {
+      "type": "string",
+      "enum": [
+        "supported",
+        "partial",
+        "contradicted",
+        "not_found",
+        "unreachable"
+      ]
+    },
+    "source_tier": {
+      "type": "string",
+      "enum": [
+        "primary",
+        "official",
+        "secondary",
+        "vendor",
+        "forum"
+      ],
+      "description": "primary > official > secondary > vendor > forum."
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "orchestrator",
+        "approver",
+        "market-intel-analyst",
+        "customer-insights-analyst",
+        "gtm-strategist",
+        "prospector",
+        "qualification-analyst",
+        "copywriter",
+        "content-strategist",
+        "revops-analyst",
+        "qa-red-team",
+        "sales-strategist"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "description": "One piece of evidence. A quote is fetched from the source in this run, never taken from a search snippet or memory. Required when label is Proven.",
+      "required": [
+        "url",
+        "retrieved_at",
+        "label"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Source URL, or a data-room path for client-supplied material (e.g. 10_context/inputs/crm-export.csv)."
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Verbatim supporting passage (default at most 300 characters)."
+        },
+        "retrieved_at": {
+          "type": "string",
+          "description": "ISO-8601 date or date-time the agent read the source."
+        },
+        "label": {
+          "$ref": "#/$defs/evidence_label"
+        },
+        "title": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string",
+          "description": "Publication date or year as shown by the source."
+        },
+        "tier": {
+          "$ref": "#/$defs/source_tier"
+        },
+        "verdict": {
+          "$ref": "#/$defs/claim_verdict"
+        },
+        "source_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "label": {
+            "const": "Proven"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "then": {
+        "required": [
+          "quote"
+        ]
+      }
+    },
+    "claim": {
+      "type": "object",
+      "description": "A factual statement in an artifact, with its evidence.",
+      "required": [
+        "text",
+        "label"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 3
+        },
+        "label": {
+          "$ref": "#/$defs/evidence_label"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "label": {
+            "const": "Proven"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "then": {
+        "required": [
+          "source"
+        ]
+      }
+    },
+    "qa_ref": {
+      "type": "object",
+      "required": [
+        "evaluation_id",
+        "verdict",
+        "round"
+      ],
+      "properties": {
+        "evaluation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+          "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        }
+      },
+      "additionalProperties": false
+    },
+    "approval_ref": {
+      "type": "object",
+      "required": [
+        "approval_id",
+        "text_sha256"
+      ],
+      "properties": {
+        "approval_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]+([._:-][A-Za-z0-9]+)*$",
+          "description": "Stable ID or slug. Recommended prefixes: acc-, pr-, msg-, eval-, log-, ci-, kpi-, opp-, A-, AP-, D-."
+        },
+        "text_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 hex of the exact UTF-8 text with line endings normalized to \\n."
+        }
+      },
+      "additionalProperties": false
+    },
+    "contact_basis": {
+      "type": "string",
+      "enum": [
+        "consent",
+        "legitimate_interest",
+        "existing_relationship",
+        "published_business_address",
+        "platform_native_connection",
+        "inbound_request",
+        "warm_introduction",
+        "none",
+        "unknown"
+      ],
+      "description": "Basis for contacting this person on this channel. unknown or none means hold. See outbound-sequences/references/compliance.md."
+    }
+  },
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "required": [
+            "prospect_id"
+          ]
+        },
+        {
+          "required": [
+            "slug"
+          ]
+        }
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "QA-passed",
+              "approved",
+              "attempted",
+              "sent",
+              "verified",
+              "replied",
+              "completed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "qa"
+        ],
+        "properties": {
+          "qa": {
+            "properties": {
+              "verdict": {
+                "const": "pass"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "approved",
+              "attempted",
+              "sent",
+              "verified",
+              "replied",
+              "completed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "approval",
+          "text_hash"
+        ]
+      }
+    }
+  ],
+  "examples": [
+    {
+      "id": "msg-001",
+      "prospect_id": "pr-001",
+      "slug": "illustrative-dana-okafor",
+      "account_id": "acc-001",
+      "channel": "linkedin_connection_note",
+      "sequence": "ops-leaders-q1",
+      "touch": 1,
+      "send_after_days": 0,
+      "segment": "Mid-size freight operators",
+      "angle": "two-region reporting rebuild",
+      "variant": "A",
+      "text": "Hi Dana, saw you're rebuilding pipeline reporting across two regions. Quillfield maps freight pipeline data into one forecast view. Open to connecting and swapping notes? - Ravi",
+      "char_count": 177,
+      "char_limit": 200,
+      "text_hash": "77dba095a44e31be08edd3acfe41a82c7a3950d5df672b4b18d5cb46d4c172a4",
+      "signoff": "- Ravi",
+      "links_included": false,
+      "personalization": [
+        {
+          "detail": "Rebuilding pipeline reporting for two regions",
+          "source_url": "https://social.example.com/in/illustrative-dana-okafor",
+          "quote": "Rebuilding our pipeline reporting for two regions.",
+          "retrieved_at": "2026-11-20"
+        }
+      ],
+      "claims": [
+        {
+          "text": "Quillfield maps freight pipeline data into one forecast view",
+          "label": "Proven",
+          "source": {
+            "url": "10_context/client-profile.md",
+            "quote": "Offer: maps pipeline data from regional systems into one forecast view (Illustrative).",
+            "retrieved_at": "2026-11-20",
+            "label": "Proven",
+            "tier": "primary"
+          }
+        }
+      ],
+      "cta": {
+        "type": "soft_connect",
+        "text": "Open to connecting and swapping notes?"
+      },
+      "contact_basis": "platform_native_connection",
+      "author_role": "copywriter",
+      "qa_scores": {
+        "relevance": 5,
+        "personalization_accuracy": 5,
+        "clarity": 4,
+        "credibility": 5,
+        "voice": 4,
+        "ask": 5,
+        "mechanics": 5
+      },
+      "qa": {
+        "evaluation_id": "eval-001",
+        "verdict": "pass",
+        "round": 1
+      },
+      "approval": {
+        "approval_id": "AP-001",
+        "text_sha256": "77dba095a44e31be08edd3acfe41a82c7a3950d5df672b4b18d5cb46d4c172a4"
+      },
+      "status": "approved",
+      "version": 1,
+      "created_at": "2026-11-20T10:00:00+05:30",
+      "updated_at": "2026-11-21T15:30:00+05:30"
+    }
+  ]
+}

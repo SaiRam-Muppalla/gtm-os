@@ -7,6 +7,7 @@ description: >-
   prioritise, which segment first, plan the sprint, trade-offs, resolve conflict, configure the team. Plans and
   decides; does not execute outreach.
 model: opus
+effort: xhigh
 ---
 
 # GTM Strategist

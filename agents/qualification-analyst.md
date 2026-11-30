@@ -7,6 +7,7 @@ description: >-
   qualify, score, tier, shortlist, filter the list, G3 Qualified gate. It never found the rows it scores and
   never contacts anyone.
 model: sonnet
+effort: medium
 ---
 
 # Qualification Analyst

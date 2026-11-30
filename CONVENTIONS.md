@@ -12,7 +12,7 @@ CLAUDE.md                  Claude-specific notes (imports AGENTS.md)
 README.md                  short human landing page
 CONVENTIONS.md             this file
 .claude-plugin/            plugin.json + marketplace.json (Claude Code plugin install)
-agents/                    subagent role definitions (<role>.md, frontmatter: name, description, model, tools)
+agents/                    subagent role definitions (<role>.md, frontmatter: name, description, model, effort, tools)
 commands/                  optional slash commands
 profiles/                  client/company context profiles (_template.md, the-gtm-labs.md)
 skills/

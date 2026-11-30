@@ -7,6 +7,7 @@ description: >-
   find prospects, build the list, who works at, search plan, G2 Prospects gate. It cannot drive the user's
   signed-in browser; LinkedIn page work stays with the main session.
 model: sonnet
+effort: medium
 ---
 
 # Prospector

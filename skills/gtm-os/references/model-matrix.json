@@ -1,0 +1,183 @@
+{
+  "version": "1.2.0",
+  "verified": "2026-11-30",
+  "evidence": "Official vendor pages plus models.dev, read 2026-11-30. Live facts (ids, effort values, prices) live in model-registry.json, which scripts/gtm_model_router.py refreshes; this file holds policy only.",
+  "vendors": {
+    "anthropic": {
+      "effort_param": "output_config.effort",
+      "effort_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "models": {
+        "top": {
+          "id": "claude-fable-5-2",
+          "price_per_mtok": {
+            "in": 8,
+            "out": 40
+          },
+          "default_effort": "high"
+        },
+        "reasoning": {
+          "id": "claude-opus-5-5",
+          "alias": "opus",
+          "price_per_mtok": {
+            "in": 4,
+            "out": 20
+          },
+          "default_effort": "medium"
+        },
+        "writing": {
+          "id": "claude-sonnet-5-5",
+          "alias": "sonnet",
+          "price_per_mtok": {
+            "in": 2,
+            "out": 10
+          },
+          "default_effort": "high"
+        },
+        "routine": {
+          "id": "claude-sonnet-5-5",
+          "alias": "sonnet",
+          "price_per_mtok": {
+            "in": 2,
+            "out": 10
+          },
+          "default_effort": "high"
+        },
+        "bulk": {
+          "id": "claude-haiku-5-5",
+          "alias": "haiku",
+          "price_per_mtok": {
+            "in": 0.1,
+            "out": 0.5
+          },
+          "default_effort": "medium"
+        }
+      }
+    },
+    "openai": {
+      "effort_param": "reasoning.effort",
+      "effort_levels": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "effort_note": "Astra and Sol reject none; models.dev lists low through max for both (read 2026-11-30).",
+      "models": {
+        "top": {
+          "id": "gpt-6.2-astra",
+          "price_per_mtok": {
+            "in": 8,
+            "out": 40
+          }
+        },
+        "reasoning": {
+          "id": "gpt-6.2-astra",
+          "price_per_mtok": {
+            "in": 8,
+            "out": 40
+          }
+        },
+        "writing": {
+          "id": "gpt-6.2-sol",
+          "price_per_mtok": {
+            "in": 2,
+            "out": 10
+          }
+        },
+        "routine": {
+          "id": "gpt-6.1-terra",
+          "price_per_mtok": {
+            "in": 1,
+            "out": 5
+          }
+        },
+        "bulk": {
+          "id": "gpt-6-luna",
+          "price_per_mtok": {
+            "in": 0.1,
+            "out": 0.5
+          }
+        }
+      }
+    }
+  },
+  "assignments": {
+    "manager-plan-and-gates": {
+      "tier": "reasoning",
+      "effort": "high",
+      "escalate_effort": "xhigh"
+    },
+    "manager-send-verify-loop": {
+      "tier": "routine",
+      "effort": "low",
+      "escalate_effort": "medium"
+    },
+    "gtm-strategist": {
+      "tier": "reasoning",
+      "effort": "xhigh",
+      "escalate_tier": "top"
+    },
+    "sales-strategist": {
+      "tier": "reasoning",
+      "effort": "high",
+      "escalate_effort": "xhigh"
+    },
+    "qa-red-team": {
+      "tier": "reasoning",
+      "effort": "high",
+      "escalate_effort": "xhigh",
+      "fresh_run": true
+    },
+    "customer-insights-analyst": {
+      "tier": "writing",
+      "effort": "high",
+      "escalate_tier": "reasoning"
+    },
+    "copywriter": {
+      "tier": "writing",
+      "effort": "high"
+    },
+    "content-strategist": {
+      "tier": "writing",
+      "effort": "high"
+    },
+    "market-intel-analyst": {
+      "tier": "writing",
+      "effort": "medium",
+      "escalate_tier": "reasoning"
+    },
+    "qualification-analyst": {
+      "tier": "writing",
+      "effort": "medium"
+    },
+    "prospector": {
+      "tier": "writing",
+      "effort": "medium"
+    },
+    "revops-analyst": {
+      "tier": "writing",
+      "effort": "medium"
+    },
+    "bulk-extraction-formatting": {
+      "tier": "bulk",
+      "effort": "low",
+      "escalate_tier": "writing"
+    }
+  },
+  "rules": [
+    "Judging, deciding, approving and red-teaming run on the reasoning tier at high or above.",
+    "Escalate effort, then tier, then top only after the same gate fails twice; log the reason.",
+    "Always set effort explicitly; Opus 5.5 and Haiku 5.5 default to medium."
+  ],
+  "notes": [
+    "A pro variant of Astra and Sol exists on some gateways as reasoning.mode=pro; not part of the default assignments."
+  ]
+}

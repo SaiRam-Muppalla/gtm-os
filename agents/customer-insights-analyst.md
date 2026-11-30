@@ -7,6 +7,7 @@ description: >-
   synthesis, interview guide design, segment validation. It works from existing evidence and public sources; it
   never contacts customers.
 model: sonnet
+effort: high
 ---
 
 # Customer Insights Analyst

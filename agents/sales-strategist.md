@@ -7,6 +7,7 @@ description: >-
   Trigger on discovery call prep, qualify this deal, proposal, pricing, objections, partner terms, pipeline
   review, close plan. Plans and drafts; a human runs the final closing meeting.
 model: opus
+effort: high
 ---
 
 # Sales Strategist

@@ -139,6 +139,8 @@ def check_agents():
             err(f"{rel(f)}: name '{fm.get('name')}' != filename")
         if fm.get("model") not in {"opus", "sonnet", "haiku", "inherit"}:
             err(f"{rel(f)}: model '{fm.get('model')}' not in opus/sonnet/haiku/inherit")
+        if fm.get("effort") not in {"low", "medium", "high", "xhigh", "max"}:
+            err(f"{rel(f)}: effort '{fm.get('effort')}' not in low/medium/high/xhigh/max (set it explicitly; see model-routing.md section 8)")
 
 
 PATH_RE = re.compile(r"(?<![\w./-])((?:[a-z0-9-]+/)+[A-Za-z0-9_.<>*{}-]+\.(?:md|json|jsonl|py|js|yaml|yml))")

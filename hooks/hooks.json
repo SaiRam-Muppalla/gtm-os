@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/gtm-model-router.sh\" ensure-fresh --background --quiet",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

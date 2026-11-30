@@ -7,6 +7,7 @@ description: >-
   Trigger on QA, review, red-team, verify claims, fact-check, compliance check, G4 Drafts QA-passed gate, before
   approval. Always start it fresh; never give it the drafting reasoning.
 model: opus
+effort: high
 ---
 
 # QA Red Team

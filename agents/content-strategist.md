@@ -7,6 +7,7 @@ description: >-
   sprint, post plan, calendar, carousel, LinkedIn posts, thought leadership, analyse what worked. Drafts and
   plans only; it never publishes or schedules.
 model: sonnet
+effort: high
 ---
 
 # Content Strategist

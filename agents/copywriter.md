@@ -7,6 +7,7 @@ description: >-
   connection note, sequence, follow-up, revise after QA, G4 Drafts QA-passed gate. Drafts only; never sends or posts.
   Keep this agent alive across review rounds.
 model: sonnet
+effort: high
 ---
 
 # Copywriter

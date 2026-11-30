@@ -49,6 +49,7 @@ Paths written like `gtm-frameworks/references/mece.md` are relative to `skills/`
 
 ## Model routing
 Use a strong reasoning model (Opus) to scope, structure, decide, judge and red-team. Use a fast writing model (Sonnet) to draft and analyse in parallel. Use a light model (Haiku) for bulk extraction and formatting. Parallelise research, analysis and drafting. Never parallelise sends, spends, posts or shared-record writes. See `skills/gtm-os/references/protocols/model-routing.md`.
+Each agent has a model and an effort level (low, medium, high, xhigh, max) for both Claude and OpenAI: see `skills/gtm-os/references/protocols/model-routing.md` sections 6 to 8 and `skills/gtm-os/references/model-matrix.json`. Set effort explicitly; raise it before the tier, and only after a gate fails twice.
 
 ## Data room
 Each engagement lives in `workspace/<client>-<objective>-<yyyymm>/`, copied from `skills/gtm-os/assets/workspace/`. Artifacts are named `<skill>__<artifact>.md|json`. Execution logs are append-only `.jsonl` files in `60_execution/`. See `skills/gtm-os/references/protocols/data-room.md`.

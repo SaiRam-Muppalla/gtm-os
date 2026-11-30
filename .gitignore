@@ -11,3 +11,5 @@ __pycache__/
 !skills/**/assets/**/*.png
 node_modules/
 .env
+*.json.bak
+__pycache__/

@@ -7,6 +7,7 @@ description: >-
   competitor analysis, TAM/SAM/SOM, account universe, trend scan, partner landscape, G1 Intel gate. Web research
   only; it does not drive a browser session or contact anyone.
 model: sonnet
+effort: medium
 ---
 
 # Market Intelligence Analyst

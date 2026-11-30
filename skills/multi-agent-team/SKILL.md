@@ -38,19 +38,19 @@ Mission: staff any GTM workstream with the smallest effective team of specialist
 - **EXECUTE** (default for "find / write / run / prospect / schedule"): P1 to P8. Agents run in parallel for research, analysis, drafting and verification. Sends, posts and shared-record writes are serial and performed by the Manager only after G5.
 
 ## Team (roles map to `agents/`)
-| Team role | Agent file | Model | Runs as | Primary skills |
+| Team role | Agent file | Model (effort) | Runs as | Primary skills |
 |---|---|---|---|---|
-| Manager (orchestrator) | main session | Opus-class | main session | `gtm-os`, this skill |
-| Market Intelligence Analyst | `agents/market-intel-analyst.md` | sonnet | background subagent | `market-intelligence` |
-| Customer Insights Analyst | `agents/customer-insights-analyst.md` | sonnet | background subagent | `customer-research` |
-| GTM Strategist | `agents/gtm-strategist.md` | opus | subagent | `gtm-strategy` |
-| Prospector | `agents/prospector.md` | sonnet | subagent for web work; browser work by the Manager | `account-research-prospecting`, `linkedin-prospecting` |
-| Qualification Analyst | `agents/qualification-analyst.md` | sonnet | subagent | `account-research-prospecting` |
-| Copywriter | `agents/copywriter.md` | sonnet | subagent, kept alive for revisions | `outbound-sequences`, `linkedin-prospecting` |
-| Content Strategist | `agents/content-strategist.md` | sonnet | subagent | `linkedin-content-engine`, `content-thought-leadership` |
-| RevOps Analyst | `agents/revops-analyst.md` | sonnet | subagent | `analytics-roi`, `gtm-operations` |
-| QA Red Team | `agents/qa-red-team.md` | opus | new subagent every cycle | `qa-red-team` |
-| Sales Strategist | `agents/sales-strategist.md` | opus | subagent | `sales-execution` |
+| Manager (orchestrator) | main session | Opus-class (high; xhigh for diagnostic; low on Sonnet for approved send loops) | main session | `gtm-os`, this skill |
+| Market Intelligence Analyst | `agents/market-intel-analyst.md` | sonnet (medium) | background subagent | `market-intelligence` |
+| Customer Insights Analyst | `agents/customer-insights-analyst.md` | sonnet (high) | background subagent | `customer-research` |
+| GTM Strategist | `agents/gtm-strategist.md` | opus (xhigh) | subagent | `gtm-strategy` |
+| Prospector | `agents/prospector.md` | sonnet (medium) | subagent for web work; browser work by the Manager | `account-research-prospecting`, `linkedin-prospecting` |
+| Qualification Analyst | `agents/qualification-analyst.md` | sonnet (medium) | subagent | `account-research-prospecting` |
+| Copywriter | `agents/copywriter.md` | sonnet (high) | subagent, kept alive for revisions | `outbound-sequences`, `linkedin-prospecting` |
+| Content Strategist | `agents/content-strategist.md` | sonnet (high) | subagent | `linkedin-content-engine`, `content-thought-leadership` |
+| RevOps Analyst | `agents/revops-analyst.md` | sonnet (medium) | subagent | `analytics-roi`, `gtm-operations` |
+| QA Red Team | `agents/qa-red-team.md` | opus (high) | new subagent every cycle | `qa-red-team` |
+| Sales Strategist | `agents/sales-strategist.md` | opus (high) | subagent | `sales-execution` |
 | Outreach Ops (sending, logging, browser) | Manager | n/a | main session only | `linkedin-prospecting` |
 Add specialists only when the task needs them (pricing, partnerships). Never invent an agent that did not run; report the real set.
 
@@ -82,7 +82,7 @@ Add specialists only when the task needs them (pricing, partnerships). Never inv
 **Goal:** a plan that shows what runs in parallel, what is sequential, what is gated, and on which model.
 **Steps**
 1. List the stages for the preset. For each lane write: lane, role/agent, mode (parallel / sequential / gated), model, input paths, write surface (the only files it writes), risk, check, done definition. Template: `references/briefing-templates.md`, section Lane table.
-2. Route models per `gtm-os/references/protocols/model-routing.md`: Opus plans, decides, judges and red-teams (Manager, `gtm-strategist`, `qa-red-team`, `sales-strategist`); Sonnet writes and analyses in parallel (the other agents); Haiku does bulk extraction and formatting (pass a light model when you spawn a pure extraction or reformat task; the agent files themselves are opus or sonnet).
+2. Route models and effort per `gtm-os/references/protocols/model-routing.md` (sections 6 to 8 give the model IDs, the effort level per agent and the escalation rules for Claude and OpenAI): Opus plans, decides, judges and red-teams (Manager, `gtm-strategist`, `qa-red-team`, `sales-strategist`); Sonnet writes and analyses in parallel (the other agents); Haiku does bulk extraction and formatting (pass a light model when you spawn a pure extraction or reformat task; the agent files themselves are opus or sonnet).
 3. Parallelise research, analysis, drafting and verification across lanes with disjoint write surfaces. Serialise sends, posts, spends and shared-record writes: Manager only, one at a time.
 4. Set the gate targets and scorecard config (P9, `references/scorecards.md`) and save them.
 **Artifact:** `00_engagement/multi-agent-team__lane-table.md`, `00_engagement/multi-agent-team__scorecard-config.json`.

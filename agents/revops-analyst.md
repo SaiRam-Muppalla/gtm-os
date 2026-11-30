@@ -7,6 +7,7 @@ description: >-
   retro that feeds the next cycle. Trigger on track results, metrics, tracker, reconcile the log, retro, what
   converted, G7 Verify and retro. Analyses logs; it never sends.
 model: sonnet
+effort: medium
 ---
 
 # RevOps Analyst

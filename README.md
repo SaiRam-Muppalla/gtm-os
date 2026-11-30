@@ -42,4 +42,4 @@ python3 scripts/validate.py
 ## Provenance
 The ten department skills restructure and upgrade the founder's 102-resource Notion GTM Knowledge Library. The mapping is in `skills/gtm-os/references/notion-library-map.md`.
 
-© The GTM Labs. All rights reserved (private repository).
+© The GTM Labs. All rights reserved. Public for viewing; no licence to reuse is granted.

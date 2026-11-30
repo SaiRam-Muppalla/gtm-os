@@ -5,10 +5,10 @@ Load in P4. Personalisation is a claim about a real person or account: it must b
 ## Tier definitions
 | Tier | Applies to | What is personalised | Effort (default) | Source requirement |
 |---|---|---|---|---|
-| 1: Hand-built | Tier 1 accounts | Opening built on a specific signal or the person's own public statements; the problem framed in their words; tailored proof; a specific ask; reviewed by a human before approval | 15 to 30 min per message | Every claim cites a fetched URL and quote in the brief |
-| 2: Segmented plus one line | Tier 2 accounts | Segment angle plus one verified, specific line about the account or role | 3 to 5 min | One sourced fact per message |
-| 3: Templated with fields | Tier 3 accounts | Name, company, role, one signal field (for example "your open role for X") | Under 1 min via template | Merge fields come from verified columns; render test passes |
-Never promote a message to a higher tier label than the work done. Never imitate Tier 1 with generic flattery.
+| 1: Hand-built | Tier A accounts | Opening built on a specific signal or the person's own public statements; the problem framed in their words; tailored proof; a specific ask; reviewed by a human before approval | 15 to 30 min per message | Every claim cites a fetched URL and quote in the brief |
+| 2: Segmented plus one line | Tier B accounts | Segment angle plus one verified, specific line about the account or role | 3 to 5 min | One sourced fact per message |
+| 3: Templated with fields | Tier C accounts | Name, company, role, one signal field (for example "your open role for X") | Under 1 min via template | Merge fields come from verified columns; render test passes |
+Never promote a message to a higher tier label than the work done. Never imitate Tier A with generic flattery.
 
 ## Personalisation hooks (ranked by strength)
 1. A dated company event tied to the offer (tender notice, expansion, hiring in the function, new leader).
@@ -35,7 +35,7 @@ Do not use inferred personal attributes (age, ethnicity, health, family, politic
 3. Add one proof or specific value statement (real or placeholder).
 4. Ask one question with low friction.
 5. Remove every sentence that does not change what the reader does.
-6. Check: could this message be sent to 100 other people unchanged? If yes for Tier 1 or 2, rewrite.
+6. Check: could this message be sent to 100 other people unchanged? If yes for Tier A or 2, rewrite.
 7. Run the render and fact checks.
 
 ## AI-tell checklist (reject if any are present)
@@ -48,10 +48,10 @@ Do not use inferred personal attributes (age, ethnicity, health, family, politic
 - Placeholder remnants and unresolved merge fields.
 
 ## Illustrative examples (fictional companies; marked Illustrative)
-Tier 1 (Illustrative; fictional "Northbeam Logistics" announced a new regional hub):
+Tier A (Illustrative; fictional "Northbeam Logistics" announced a new regional hub):
 Subject: northbeam's new regional hub
 "Hi Asha, I saw that Northbeam opened the second hub in Pune this quarter [source: company newsroom, dated]. Teams opening hubs usually hit a training backlog for new floor leads. We run short, on-site skills sprints for exactly that. Is onboarding at the new hub something you are planning for this half? If it is not on your list, I will leave it there. Ravi, Example Co, <address>. Reply 'stop' and I will not write again."
-Tier 3 (Illustrative template):
+Tier C (Illustrative template):
 Subject: {role_function} hiring
 "Hi {first_name}, I noticed {company} is hiring for {role_title} [posting dated {date}]. We help teams in {segment} with {specific outcome}. Worth a short chat about how others handled the ramp? {sender_name}. Reply 'stop' to opt out."
 These examples are fictional; do not reuse the facts.

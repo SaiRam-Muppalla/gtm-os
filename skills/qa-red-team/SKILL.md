@@ -111,7 +111,7 @@ Never accept as input: the writer's reasoning, self-scores, chat history or "not
 **Steps**
 1. Apply the pass rule: every score at or above its threshold, every compliance check true, no blocker or major issue, every checked claim supported. Anything else is fail. No judgment calls override the rule.
 2. Set `action`: accept (pass), revise (fail, fixable in one revision), or block (fail on a compliance rule, fabrication, or an issue the writer cannot fix, such as a missing real proof point).
-3. Set `resulting_status`: `QA-passed` on pass, else `drafted`; add `resulting_exception` (`on_hold`, `blocked`, `disqualified`) when the item should stop. In a batch, each item's own verdict in `items` sets that item's status: passing items move to `QA-passed` even when the batch verdict is fail. The batch verdict is pass only if every item passes.
+3. Set `resulting_status`: `QA-passed` on pass, else `drafted`; add `resulting_exception` (`on_hold`, `blocked`, `disqualified`) when the item should stop. In a batch, each item's own verdict in `items` sets that item's status, so items that pass move to `QA-passed` even when the batch verdict is fail. The batch verdict is pass only if every item passes.
 4. Write the fix list: ordered, imperative, one fix per line, each naming its location and the rubric line it satisfies. State what to fix, never the rewritten text.
 5. `[CODE]` Write the evaluation to the path the calling skill names (default `30_analysis/qa-red-team__eval-<target-slug>-r<round>.json`) and validate it against `gtm-os/references/schemas/evaluation.schema.json`.
 6. Return to the orchestrator: status line, the 6-line stand-up, and the evaluation path. Do not message the writer directly.

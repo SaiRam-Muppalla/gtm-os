@@ -42,7 +42,7 @@ Mission: turn business goals and evidence into one written, falsifiable GTM stra
 | Business goals and planning horizon (12 months default) | Yes | ask | `[ASK]`; stop. Do not proceed to P2 without goals |
 | Baseline numbers: revenue, customers, pipeline by segment, win rate, CAC, retention | Yes for quantified targets | prior-artifact:`70_measurement/` or connector:crm | Mark each missing baseline `Unknown`; set the first 2 weeks of the plan to establish it |
 | Market and competitor evidence | Yes | prior-artifact:`20_research/market-intelligence__*.md` | Run `market-intelligence` first, or proceed on labelled assumptions with the strategy flagged `DRAFT-LOW-EVIDENCE` |
-| ICP and customer evidence | Yes | prior-artifact:`20_research/customer-research__*.md` | Same as above via `customer-research` |
+| ICP and customer evidence | Yes | prior-artifact:`40_strategy/customer-research__icp.md`, `20_research/customer-research__*.md` | Same as above via `customer-research` |
 | Budget (total or range) and fixed commitments | For P8 | ask | Ask for range; if none, build three budget tiers and mark `ASSUMPTION` |
 | Team capacity (people, hours/week) | For P9 | ask | Assume the smallest realistic team; label it |
 | Risk appetite (safe, balanced, aggressive) | No | ask | Assume balanced; label it |
@@ -134,7 +134,7 @@ Ask all missing inputs in one numbered round, each with a recommended answer wor
 3. Score with `gtm-frameworks/references/prioritization-matrices.md`: impact, effort, confidence, risk, each 1 to 5 with a cited basis. Use ICE-style `impact × confidence ÷ effort` as the default sort, then apply risk appetite and capacity as filters (not folded into the score).
 4. Classify: Pursue now (top items fitting capacity), Test small (high impact, low confidence), Park (low score or missing capability). Record dependencies and missing capabilities.
 5. Check balance: at least one retention or expansion item unless justified; horizon split recorded against the default guide (H1 majority, H2 and H3 each at least one funded test).
-6. Log each opportunity in the `opportunity` schema.
+6. Record each growth idea in the `.json` with fields id, lens, statement, evidence, impact, effort, confidence (not the sales `opportunity` schema).
 **Artifact:** `40_strategy/gtm-strategy__growth-opportunities.md` and `.json`.
 **Gate:** every item has impact, effort, confidence, risk, dependency on the same scale; top 3 explained in plain language; data gaps listed.
 
@@ -163,6 +163,7 @@ Ask all missing inputs in one numbered round, each with a recommended answer wor
 **Approval:** `[APPROVAL]` before any spend commitment.
 
 ### P9. Build the 90-day growth plan (EXECUTE)
+In a full engagement this plan is an input to `40_strategy/engagement-lifecycle__gtm-plan.md` (the single integrated plan, day 10/30/60/90 milestones). Align milestone days to that scheme and hand it to `engagement-lifecycle`.
 **Goal:** a capacity-realistic sprint plan with owners, dates, KPIs, cadence and contingencies.
 **Steps:**
 1. State the 90-day goal as a measurable outcome that moves one P5 lagging KPI; baseline and target as ranges.
@@ -195,19 +196,19 @@ Ask all missing inputs in one numbered round, each with a recommended answer wor
 ## Deliverables
 | Artifact | Path | Template | Schema |
 |---|---|---|---|
-| Context and baseline | `30_analysis/gtm-strategy__context-and-baseline.md` | none | assumption |
+| Context and baseline | `30_analysis/gtm-strategy__context-and-baseline.md` | none | none (assumptions go to `00_engagement/assumptions.md`, `assumption`) |
 | Segment structure | `30_analysis/gtm-strategy__segment-structure.md` | `gtm-frameworks/references/mece.md` output schema | none |
 | Hypothesis log | `30_analysis/gtm-strategy__hypothesis-log.md` | `gtm-templates/references/hypothesis-tracker.md` | assumption |
 | Beachhead decision | `40_strategy/gtm-strategy__beachhead.md` | none (see P3) | none |
 | Motion selection | `40_strategy/gtm-strategy__motion-selection.md` | none (see P4) | none |
 | Objective and KPI tree | `70_measurement/gtm-strategy__objective-kpi-tree.md` and `.json` | `gtm-frameworks/references/kpi-tree.md` | kpi |
-| Growth opportunities | `40_strategy/gtm-strategy__growth-opportunities.md` and `.json` | `gtm-frameworks/references/growth-opportunity-mapping.md` | opportunity |
+| Growth opportunities | `40_strategy/gtm-strategy__growth-opportunities.md` and `.json` | `gtm-frameworks/references/growth-opportunity-mapping.md` | none (growth ideas are not sales opportunities) |
 | Strategy document | `40_strategy/gtm-strategy__strategy-document.md` | `gtm-templates/references/marketing-strategy.md` | none |
 | Budget model | `40_strategy/gtm-strategy__budget-model.json`, `gtm-strategy__budget.md` | `gtm-templates/references/marketing-budget.md` | none |
 | 90-day plan and tracker | `40_strategy/gtm-strategy__90-day-plan.md`, `60_execution/gtm-strategy__sprint-tracker.jsonl` | none (see P9) | kpi |
 | Weekly review and dashboard | `70_measurement/gtm-strategy__weekly-review-<date>.md`, `gtm-strategy__dashboard.md` | none | kpi |
 | Sprint close-out | `90_retro/gtm-strategy__sprint-closeout.md` | none | none |
-| Audit | `30_analysis/gtm-strategy__audit.md` | none | evaluation |
+| Audit | `30_analysis/gtm-strategy__audit.md` | none | none (`evaluation` is for `qa-red-team` only) |
 
 ## Quality gate
 All must be true; if any is false, revise before delivery (`gtm-os/references/protocols/quality-gates.md`).

@@ -183,13 +183,13 @@ Mission: give the client one trusted, reconciled, decision-ready view of what GT
 | Performance review | `70_measurement/analytics-roi__performance-review.md` | n/a | n/a |
 | Attribution analysis | `70_measurement/analytics-roi__attribution.md` | n/a | n/a |
 | Test design | `70_measurement/analytics-roi__test-design.md` | `gtm-templates/references/experiment-brief.md` | n/a |
-| Forecast | `70_measurement/analytics-roi__forecast.*` | n/a | `opportunity` |
-| Scenarios | `70_measurement/analytics-roi__scenarios.md` | n/a | `assumption` |
+| Forecast | `70_measurement/analytics-roi__forecast.*` | n/a | none (forecasts are not sales opportunities) |
+| Scenarios | `70_measurement/analytics-roi__scenarios.md` | n/a | none (log assumptions in `00_engagement/assumptions.md`) |
 | KPI scorecard | `70_measurement/analytics-roi__kpi-scorecard.md` | `gtm-templates/references/kpi-scorecard.md` | `kpi` |
 | Dashboard spec | `70_measurement/analytics-roi__dashboard-spec.md` | n/a | `kpi` |
 | Executive report | `70_measurement/analytics-roi__executive-report.md` | `gtm-templates/references/executive-report.md` | n/a |
 | Cadence | `70_measurement/analytics-roi__cadence.md` | `gtm-templates/references/steerco-update.md` | n/a |
-| Measurement audit | `70_measurement/analytics-roi__audit.md` | n/a | `evaluation` |
+| Measurement audit | `70_measurement/analytics-roi__audit.md` | n/a | none (`evaluation` is for `qa-red-team` only) |
 
 ## Quality gate
 All items must be true; if any is false, revise before delivery.

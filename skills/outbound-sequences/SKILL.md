@@ -26,7 +26,7 @@ Mission: earn replies from qualified accounts with short, specific, truthful mes
 ## Inputs
 | Input | Required | Source | If missing |
 |---|---|---|---|
-| Scored accounts, prospects, briefs | Yes | prior-artifact:30_analysis/account-research-prospecting__prospects-final.json | Run `account-research-prospecting` P1 to P7 |
+| Scored accounts, prospects, briefs | Yes | prior-artifact:30_analysis/account-research-prospecting__accounts-final.json, `30_analysis/account-research-prospecting__prospects-final.json` | Run `account-research-prospecting` P1 to P7 |
 | Value proposition and proof points (real) | Yes | prior-artifact:40_strategy/positioning-messaging__messaging-architecture.md or profile | [ASK]; never invent proof; use `[PLACEHOLDER: real proof]` |
 | Voice rules and sender identity | Yes | profile | [ASK]; default plain, peer-to-peer, no hype |
 | Sending infrastructure (domain, mailbox provider, tool) | For email | ask, connector:email | Run P2 audit; do not send until it passes |
@@ -46,7 +46,7 @@ Mission: earn replies from qualified accounts with short, specific, truthful mes
 **Steps**
 1. Read the list summary and per-prospect `jurisdiction`, `contact_basis`, `channels_permitted`.
 2. Apply `references/compliance.md` to every prospect: decide per channel Allowed, Allowed with conditions, or Blocked. Hold unknowns.
-3. Choose channels per tier (defaults): Tier 1 email plus LinkedIn plus phone or warm intro, human-reviewed; Tier 2 email plus LinkedIn; Tier 3 email only or LinkedIn only. WhatsApp only where there is opt-in or a lawful, existing relationship (see compliance); never cold.
+3. Choose channels per tier (defaults): Tier A email plus LinkedIn plus phone or warm intro, human-reviewed; Tier B email plus LinkedIn; Tier C email only or LinkedIn only. WhatsApp only where there is opt-in or a lawful, existing relationship (see compliance); never cold.
 4. Write the objective: reply rate is a means; target meetings with fit, then qualified opportunities (`sales-execution/references/pipeline-stages.md`).
 **Artifact:** `40_strategy/outbound-sequences__sequence-design.md`
 **Gate:** Every prospect has a channel decision with a reason; Blocked and Hold prospects are listed with the rule.
@@ -56,7 +56,7 @@ Mission: earn replies from qualified accounts with short, specific, truthful mes
 **Steps**
 1. Run the audit in `references/deliverability.md`: sending domain separate from the primary domain where appropriate, SPF, DKIM, DMARC aligned, one-click unsubscribe headers for marketing mail, TLS, reverse DNS, complaint monitoring, warm-up plan.
 2. Set volume caps and ramp (defaults in the reference). Plan for the monitoring dashboard (Postmaster tools or equivalent).
-3. Verify addresses only with permitted methods; remove role accounts and risky catch-alls from Tier 1 and Tier 2.
+3. Verify addresses only with permitted methods; remove role accounts and risky catch-alls from Tier A and Tier B.
 4. Do not buy or rent lists. Do not use deceptive headers, spoofed domains or rotating domains to evade filters.
 **Artifact:** `60_execution/outbound-sequences__deliverability-checklist.md`
 **Gate:** All required controls pass or the email channel is switched off. Mark each control Pass, Fail or Unknown; Unknown blocks.
@@ -88,18 +88,18 @@ Mission: earn replies from qualified accounts with short, specific, truthful mes
 1. [SUBAGENT:qa-red-team] (a fresh agent that did not draft) scores each message 1 to 5 on: relevance, personalisation accuracy, clarity of the offer, credibility, voice, ask friction, mechanics (length, name, organization, brand, unsubscribe and identity block). Pass requires every score at least 4 and zero compliance failures.
 2. Fact-check each personalisation line against the source; delete any line without evidence.
 3. Compliance check per `references/compliance.md`: lawful basis, identification, opt-out, physical address where required, jurisdiction rules, channel rules.
-4. Fix and re-check, maximum 2 rounds; on a third failure, escalate to the Manager and log the decision.
+4. Fix and re-check, maximum 2 rounds. If round 2 fails, stop: drop the item, rewrite it from scratch with a fresh writer (a new artifact, starting at round 1), or escalate it in the consolidated ask (`gtm-os/references/protocols/handoff-contract.md` §7.4). Log the decision.
 **Artifact:** `30_analysis/outbound-sequences__qa-eval.json` (`gtm-os/references/schemas/evaluation.schema.json`)
 **Gate:** All messages pass; failures documented; no message advances without a QA pass.
 
 ### P6. Approval package and approval
 **Goal:** Get explicit human approval of the exact list and exact text.
 **Steps**
-1. Assemble one consolidated ask: the exact recipient list (names, organizations, channel, jurisdiction, contact basis), exact text per message or per variant with merge values rendered, send schedule, volume per day, borderline people, and any rule conflicts.
+1. Assemble one consolidated ask with a per-item table (item ID | rendered text | chars | SHA-256): the exact recipient list (names, organizations, channel, jurisdiction, contact basis), exact text per message or per variant with merge values rendered, send schedule, volume per day, borderline people, and any rule conflicts.
 2. State what is not approved: anything outside the list, channel or window. State the stop rules.
-3. [APPROVAL] per `gtm-os/references/protocols/autonomy-and-approvals.md`. Record in `00_engagement/approvals.md` with timestamp, scope (list hash, text hash) and expiry.
+3. [APPROVAL] per `gtm-os/references/protocols/autonomy-and-approvals.md`. Record in `00_engagement/approvals.md` with timestamp, scope (approval ID AP-<nnn>, list hash, text hash) and expiry (default in `autonomy-and-approvals.md` §4).
 4. Any change to the list or text after approval requires a fresh approval for the changed items.
-**Artifact:** `60_execution/outbound-sequences__approval-package.md`
+**Artifact:** `50_assets/outbound-sequences__approval-package-AP-<nnn>.md`
 **Gate:** Approval recorded with scope; scope hashes match what will be sent.
 
 ### P7. Execute (serialised) and log
@@ -108,7 +108,7 @@ Mission: earn replies from qualified accounts with short, specific, truthful mes
 1. Recheck suppression and role verification immediately before each send. Skip and log if the person is suppressed, replied, or changed role.
 2. Send within the approved window and caps. Space sends; respect per-mailbox caps in `references/deliverability.md`. LinkedIn steps follow `linkedin-prospecting`. Phone and WhatsApp follow compliance conditions.
 3. After each send verify delivery state in the sending tool (sent, not just queued). Status moves: approved, attempted, sent, verified.
-4. [LOG] append to `60_execution/outbound-sequences__send-log.jsonl`: `at`, `prospect_id`, `channel`, `message_id`, `variant`, `text_hash`, `approved_text_hash`, `status`, `exception`, `error` (fields per `outreach-log.schema.json`). Never log message bodies with personal data beyond what the schema holds.
+4. [LOG] append to `60_execution/outbound-sequences__send-log.jsonl`: `at`, `prospect_id`, `channel`, `message_id`, `variant`, `approval_id`, `text_hash`, `approved_text_hash` (full SHA-256), `hash_match`, `contact_basis`, `status`, `exception`, `error` (fields per `outreach-log.schema.json`; `sent` and `verified` lines require `approval_id`, `hash_match: true` and a valid `contact_basis`). Never log message bodies with personal data beyond what the schema holds.
 5. Stop immediately on any of: bounce rate above 2 percent in a batch (default), any spam complaint, a platform warning, a rate limit or a login wall. Report; never bypass, never upgrade to paid tiers.
 **Artifact:** `60_execution/outbound-sequences__send-log.jsonl`
 **Gate:** Every send has a verified status; no send occurred outside the approval scope; stop rules honored.
@@ -126,7 +126,7 @@ Mission: earn replies from qualified accounts with short, specific, truthful mes
 ### P9. Measure and learn
 **Goal:** Improve the next cycle.
 **Steps**
-1. Compute per segment, tier, signal, variant: delivered, reply rate, positive reply rate, meetings booked, qualified opportunities, opt-outs, complaints, bounces. Report numerators and denominators; flag samples below 30 per cell as directional only (default).
+1. Compute per segment, tier, signal, variant: verified sends, reply rate, positive reply rate, meetings booked, qualified opportunities, opt-outs, complaints, bounces (the count of verified sends is `Verified sends`; do not call unverified sends "sent"). Report numerators and denominators; flag samples below 30 per cell as directional only (default).
 2. Compare to the thresholds in `references/sequence-patterns.md`; decide continue, change, or stop per cell.
 3. Write the retro: what worked by signal and angle, failed angles, copy changes, list-quality issues; feed `account-research-prospecting` weights and `learning-loop.md`.
 **Artifact:** `70_measurement/outbound-sequences__results.md`
@@ -140,7 +140,7 @@ Mission: earn replies from qualified accounts with short, specific, truthful mes
 | Messages | `50_assets/outbound-sequences__messages.json` | none | `gtm-os/references/schemas/message.schema.json` |
 | QA evaluation | `30_analysis/outbound-sequences__qa-eval.json` | none | `gtm-os/references/schemas/evaluation.schema.json` |
 | Deliverability checklist | `60_execution/outbound-sequences__deliverability-checklist.md` | none | none |
-| Approval package | `60_execution/outbound-sequences__approval-package.md` | none | none |
+| Approval package | `50_assets/outbound-sequences__approval-package-AP-<nnn>.md` | none | none |
 | Send log | `60_execution/outbound-sequences__send-log.jsonl` | none | `gtm-os/references/schemas/outreach-log.schema.json` |
 | Reply log | `60_execution/outbound-sequences__replies.jsonl` | none | `outreach-log.schema.json` |
 | Results and retro | `70_measurement/outbound-sequences__results.md` | none | none |
@@ -171,7 +171,7 @@ All must be true; if any is false, revise before delivery.
 |---|---|---|
 | Low replies, high opens | Weak offer or irrelevant angle; open metrics are unreliable | Judge by replies and meetings, not opens; rewrite angle from the brief's strongest signal |
 | Spam folder placement | Authentication gaps, high volume, link-heavy copy | Stop; run `references/deliverability.md` audit; cut volume; remove links and images |
-| Generic or flattering copy | Template output; no source for the hook | Delete the hook without evidence; use Tier 3 template honestly |
+| Generic or flattering copy | Template output; no source for the hook | Delete the hook without evidence; use Tier C template honestly |
 | Invented proof or numbers | Model filling gaps | Replace with `[PLACEHOLDER: real proof]` and [ASK] |
 | Same person contacted twice | Dedupe or suppression not re-run | Re-run suppression before each send; add person key check |
 | Reply ignored for days | No SLA or owner | Daily poll; assign owner in the reply log |

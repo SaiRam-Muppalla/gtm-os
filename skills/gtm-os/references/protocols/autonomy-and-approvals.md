@@ -50,14 +50,14 @@ Defines what an agent does alone, what needs an explicit human yes, and what is 
 3. **Repeats within scope.** An approval covers executing every listed item over several sessions inside the window. It does not cover new items of the same kind.
 4. **Any change voids the item.** A changed word, recipient, channel, merge value, attachment or send time outside the window voids that item's approval. Re-ask for it. Unchanged items stay approved.
 5. **Reserves.** Execute a reserve only if it was approved as a reserve, together with its substitution rule (for example "replaces a skipped item at the same organization").
-6. **Expiry.** An approval expires at the end of its window, or after 14 days (default), or at engagement close, whichever comes first.
+6. **Expiry.** An approval expires at the end of its window, or after 14 days (default; the single statement of this default, other files point here), or at engagement close, whichever comes first.
 7. **Re-verify at execution.** Before each item, re-check the target: current role, still not connected or pending, not suppressed, contact basis still valid. If any check fails, skip and log the item with `exception: skipped`. Never substitute an unapproved target.
 8. **Partial answers.** Record approval item by item. An unanswered question is not approved. "Looks good" approves only the package exactly as presented.
 9. **Revocation.** The approver can revoke at any time. Stop at once, log the revocation and report what was already executed.
 10. **Record.** Log every request and answer in `00_engagement/approvals.md` (format in `data-room.md`) with the approver's reply quoted verbatim. Mirror the status in `state.json`.
 
 ## 5. Consolidated ask
-Make one ask per gate. Include every question whose answer changes outcome, audience, cost, authorization, safety or reversibility. Put a recommended answer on each, worded so "yes" accepts it. Keep it to 7 questions or fewer (default). Find facts yourself instead of asking.
+Make one ask per gate. Skills do not ask the client directly: they append questions to `00_engagement/question-queue.md` (columns: id, from skill, gate, question, recommended answer or "not sure", why it changes the outcome, status). Only the orchestrator asks, once per gate, from the open rows. Include every question whose answer changes outcome, audience, cost, authorization, safety or reversibility, ranked by impact times uncertainty. Put a recommended answer on each, worded so "yes" accepts it. Caps: intake at most 10, approval at most 7 (default); rows over the cap stay open. A later round is allowed only when new information creates the question. Find facts yourself instead of asking.
 
 ```
 APPROVAL REQUEST AP-<nnn> | <engagement slug> | <date>
@@ -74,13 +74,13 @@ If not approved: nothing is sent; drafts stay in the data room.
 Reply with numbers, e.g. "1 yes, 2 yes, 3 no, 4 yes".
 ```
 
-The approval package (`50_assets/<skill-name>__approval-package-AP-<nnn>.md`) holds one row per item: item ID, recipient or placement, organization, channel, exact rendered text, character count, SHA-256, evidence link, send order, and reserve flag.
+The approval package has one path everywhere, `50_assets/<skill-name>__approval-package-AP-<nnn>.md`, and one per-item table with at least: item ID | rendered text | chars | SHA-256 (full), plus recipient or placement, organization, channel, evidence link, send order and reserve flag. Expiry follows §4 rule 6.
 
 ## 6. Paid and premium features: double confirmation
-1. Default: never use a paid or premium feature (InMail, Sales Navigator, Boost, promoted posts, paid ads, paid data, paid tool tiers, auto-billing trials).
+1. Default: never use, propose or offer a paid or premium feature (InMail, Sales Navigator, Boost, promoted posts, paid ads, paid data, paid tool tiers, auto-billing trials). Agents never put one in a plan, option or recommended answer.
 2. A feature that carries a Premium label, upsell or payment prompt counts as premium, even if it looks free.
-3. **Confirmation 1:** the approver names the feature in their own message and asks for it. An agent never infers it.
-4. **Confirmation 2:** ask a separate, single-question confirmation, never bundled with other questions:
+3. **Confirmation 1:** the approver names the feature in their own message and asks for it unprompted. An agent never infers or suggests it.
+4. **Confirmation 2:** ask a separate, single-question confirmation, never bundled with other questions, and a "yes" or "all yes" to a bundled question never counts:
    `SEPARATE CONFIRMATION: Use <feature> on <account>? It may cost <cost or tier, or "unknown">. Scope: <what it will be used for>, until <date>. Undo: <how to cancel>. Recommended: no. Reply "yes, use <feature>" to confirm.`
 5. Log both confirmations in `approvals.md` with timestamps; set `paid_feature: true` and `second_confirmation_at` in `state.json`.
 6. Scope is the stated use and date only. Expiry and revocation rules from §4 apply.

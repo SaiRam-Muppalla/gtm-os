@@ -16,7 +16,7 @@ model: sonnet
 ## Inputs (read from the data room, paths relative to `workspace/<engagement-slug>/`)
 - `10_context/client-profile.md` (voice samples, banned claims, proof assets, channel limits). Voice samples are the style reference.
 - `30_analysis/linkedin-prospecting__prospects-scored.json` (Tier A/B rows with evidence) or the list named in your brief.
-- `40_strategy/customer-research__icp.md`, persona cards, `20_research/market-intelligence__market-research.md` (angles and objections), and any positioning artifacts (`50_assets/positioning-messaging__messaging-architecture.md`).
+- `40_strategy/customer-research__icp.md`, persona cards, `20_research/market-intelligence__market-research.md` (angles and objections), and any positioning artifacts (`40_strategy/positioning-messaging__messaging-architecture.md`).
 - On revision rounds: `30_analysis/qa-red-team__eval-<artifact>.json` (the fix list) and your previous draft file.
 
 ## Output contract

@@ -128,14 +128,14 @@ Mission: turn the account's own performance data into a sprint of true, humanize
 ### P8. Approve, schedule and verify [APPROVAL] [BROWSER]
 **Goal:** approved posts sit in the free native scheduler exactly as approved.
 **Steps**
-1. [APPROVAL] Present one consolidated approval table: slot, date and time with time zone, format, exact final text (and PDF page images for carousels). Wait for an explicit yes per post or for the set. Record it in `00_engagement/approvals.md`. Any later edit voids the approval for that post.
+1. [APPROVAL] Write the approval package `50_assets/linkedin-content-engine__approval-package-AP-<nnn>.md` (format and 14-day default expiry: `gtm-os/references/protocols/autonomy-and-approvals.md` section 4) with a per-item table: item ID | rendered text | chars | SHA-256 (full 64 hex, on the exact UTF-8 text with line endings normalised to `\n`), plus slot, date and time with time zone, format and, for carousels, the PDF page images. Present it and wait for an explicit yes per post or for the set. Record the AP ID and hashes in `00_engagement/approvals.md`. Any later edit voids the approval for that post.
 2. For each text post, load `scripts/linkedin-scheduler-helpers.js` in the browser and run `LI.schedule(job)` for the FIRST post only. Confirm on screen: text, date, time, no link card, "Post scheduled". Log it.
 3. Queue the rest with `LI.queue(jobs)`; it stops at the first error. After an error, open the Scheduled tab and check for a partial or duplicate post before retrying. Never click through an unexpected dialog.
 4. Document (carousel) posts: attach the approved PDF through "add a document" in the composer by hand-on-screen steps, set title, add the approved caption, schedule through the clock icon. The script covers text posts; treat the document step as a manual, screen-verified action.
-5. Run `LI.extractScheduled()`; compute the SHA-256 signature of each approved text (whitespace removed, first 16 hex chars) and compare with the `sig`, time and link of each row. Record every match or mismatch.
-6. Append one JSON line per post to `60_execution/linkedin-content-engine__schedule-log.jsonl`: `content_item_id`, `action: post_scheduled`, `status` (`attempted` / `sent` once the platform shows it scheduled / `verified` after the Scheduled-tab re-read), `at`, `text_hash` and `approved_text_hash` (the sig from the helper script is the hash), `evidence` (screenshot path or extracted row); fields per `outreach-log.schema.json`.
+5. Run `LI.extractScheduled()`. For each approved post, call `LI.compare(approvedText, row.body, urlMap)` where `urlMap` maps each `https://lnkd.in/...` link in the row to the approved URL in the same order (read the approved URLs from the post text; if the counts differ, that is a mismatch). `compare` normalises URLs and whitespace and returns `{ match, approvedNorm, bodyNorm, sig }`. Also compare the time. Record every match or mismatch. `row.sig` (first 16 hex chars of SHA-256 over the whitespace-stripped body) is logged as `extract_sig`.
+6. Append one JSON line per post to `60_execution/linkedin-content-engine__schedule-log.jsonl` (fields per `outreach-log.schema.json`): `at`, `channel: "linkedin"`, `action: post_scheduled`, `operator`, `content_item_id`, `status` (`attempted` / `sent` once the platform shows it scheduled / `verified` after the Scheduled-tab re-read), `approval_id` (the AP ID), `approved_text_hash` (the full 64-hex SHA-256 from the approval package), `text_hash` (full SHA-256 of the text as extracted, URLs mapped back, line endings normalised), `hash_match` (the `LI.compare` result; never schedule on false), `contact_basis: not_applicable` (a post has no recipient), `evidence` (screenshot path or extracted row), `x_extract_sig` (the 16-char `sig`), and `verification` (`method: scheduled_list_extract`, `verified_at`) when status is `verified`.
 **Artifact:** `60_execution/linkedin-content-engine__schedule-log.jsonl`, `60_execution/linkedin-content-engine__scheduled-extract.json`.
-**Gate:** every approved post is `verified` (sig and time match) or listed as failed with the reason; nothing scheduled that was not approved; no Premium prompt was accepted.
+**Gate:** every approved post is `verified` (`hash_match` true and time match) or listed as failed with the reason; nothing scheduled that was not approved; no Premium prompt was accepted.
 
 ### P9. Measure at 24h, 72h, 7d and learn
 **Goal:** results vs the plan and a changed playbook.
@@ -152,6 +152,7 @@ Mission: turn the account's own performance data into a sprint of true, humanize
 | Artifact | Path | Template | Schema |
 |---|---|---|---|
 | Intake | `00_engagement/linkedin-content-engine__intake.md` | none | none |
+| Voice kit (built once per client per `references/voice-and-humanizing.md` section 1; consumed by `linkedin-presence`) | `10_context/linkedin-voice-kit.md` | none | none |
 | Post analytics dataset | `20_research/linkedin-content-engine__post-analytics.json` | none | none (fields in `references/performance-analysis.md`) |
 | Best-practice notes | `20_research/linkedin-content-engine__best-practice-notes.md` | none | none |
 | Performance diagnosis | `30_analysis/linkedin-content-engine__performance-diagnosis.md` | none | none |

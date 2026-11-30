@@ -19,7 +19,7 @@ Elapsed time is bounded by client response time. Agent work inside each phase is
 ## 1. Phase 0: Intake and scoping
 
 ### 1.1 Recover before asking
-Read, in order: `profiles/<client>.md` (or create from `profiles/_template.md`), any existing `workspace/<slug>/`, `00_engagement/decisions.md`, `00_engagement/approvals.md`, `00_engagement/status.md`, prior skill outputs. Write down: confirmed facts, assumptions, stale items (older than their refresh window), open items, past failures. Never ask the client for anything these hold.
+Read, in order: `10_context/client-profile.md` (never overwrite; else `profiles/<client>.md`; else draft it from `profiles/_template.md`, no approval needed), any existing `workspace/<slug>/`, `00_engagement/decisions.md`, `00_engagement/approvals.md`, `00_engagement/status.md`, prior skill outputs. Write down: confirmed facts, assumptions, stale items (older than their refresh window), open items, past failures. Never ask the client for anything these hold.
 
 ### 1.2 Point task or engagement
 Apply `engagement-lifecycle/references/workstream-routing.md` §1. A point task gets a five-line mini-charter in `00_engagement/brief.md` (objective, deliverable, skill, approver, deadline) and goes straight to its skill. Everything else runs the full lifecycle.
@@ -29,10 +29,10 @@ Apply `engagement-lifecycle/references/workstream-routing.md` §1. A point task 
 - Two to four leading metrics that move within the sprint cadence (for example meetings held with ICP accounts, reply rate on approved sequences).
 - One or two guardrails (for example opportunity-to-close rate does not fall; unsubscribe or complaint counts stay under the client's threshold).
 - Each metric: definition, baseline (or "unknown: measure in week 1"), target, date, data source, owner.
-- Targets come from the client or are derived from the client's revenue goal with shown maths. If neither exists, propose the derivation method, not a number.
+- Targets come from the client or are derived from the client's revenue goal with shown maths. If neither exists, run the low/base/high sensitivity table (`demand-generation` P4) and label any target "scenario, assumption A-n, confirm at EG2". Never stop for a missing target.
 
 ### 1.4 Constraints checklist
-Budget (cash and client hours per week) · horizon · channels allowed and forbidden · account tiers (free or paid; paid features need a separate second confirmation, `gtm-os/references/protocols/platform-safety.md`) · brand, voice and legal rules · data access and personal-data handling · applicable privacy and anti-spam rules (ask the client which apply; never assume compliance) · tools and connectors available · anything the client must never be associated with.
+Budget (cash and client hours per week) · horizon · channels allowed and forbidden · account tiers (free or paid; free tiers only; agents never propose paid features, `gtm-os/references/protocols/platform-safety.md`) · brand, voice and legal rules · data access and personal-data handling · applicable privacy and anti-spam rules (ask the client which apply; never assume compliance) · tools and connectors available · anything the client must never be associated with.
 
 ### 1.5 Stakeholders and decision rights
 List roles, not private names, unless the client supplies names for internal use. Name one approver for contact, publish and spend. Record decision rights:
@@ -45,13 +45,14 @@ List roles, not private names, unless the client supplies names for internal use
 | Publishing | Approver | Engagement lead | Sponsor |
 | Spend | Budget owner | Approver | Sponsor |
 
-### 1.6 The question round (one round, numbered, recommended answers)
+### 1.6 The question round (one round per gate, numbered, recommended answers)
 Rules:
-1. Ask only what changes outcome, authorization, cost, audience, safety or reversibility. Find facts yourself.
-2. At most 10 questions (default). Order by impact.
-3. Every question carries a recommended answer worded so "yes" accepts it.
+1. Ask only what changes outcome, authorization, cost, audience, safety or reversibility. Find facts yourself. Skills append candidates to `00_engagement/question-queue.md`; only you ask.
+2. At most 10 questions at intake, 7 at an approval gate (default). One merged round includes the quick-scan questions: take the top items by impact times uncertainty that the profile does not answer; the rest become E0 "not asked" in the data request. Order by impact.
+3. Scope and authorization questions carry a recommended answer worded so "yes" accepts it. Diagnostic fact questions carry "Recommended: not sure"; "all yes" never lifts such an item above E0.
 4. State the default action if there is no reply: proceed on the recommended answers for research and analysis only; never for contact, publishing or spend.
-5. Never send a second round for things you could have asked in the first. A later question is allowed only when new information creates it.
+5. Never send a second round for things you could have asked in the first. A later round is allowed only when new information creates the question.
+6. A vague ask stops after the question round, the provisional quick-scan and one proposed next step, until answers arrive or the no-reply date passes.
 
 Template (`00_engagement/engagement-lifecycle__question-round.md`):
 ```
@@ -67,7 +68,7 @@ If I hear nothing by <date>, I will start research and analysis on these recomme
 ```
 
 ### 1.7 Workspace
-Copy `gtm-os/assets/workspace/` to `workspace/<slug>/`. Initialize `00_engagement/state.json` (schema `gtm-os/references/schemas/engagement-state.schema.json`) with phase 0 and gate EG0 open. Write the charter (`gtm-templates/references/engagement-charter.md`) to `00_engagement/engagement-lifecycle__charter.md` and a short pointer in `00_engagement/brief.md`. Record every assumption in `00_engagement/assumptions.md` (schema `gtm-os/references/schemas/assumption.schema.json`).
+Copy `gtm-os/assets/workspace/` to `workspace/<slug>/`. Initialize `00_engagement/state.json` (schema `gtm-os/references/schemas/engagement-state.schema.json`) with phase 0 and gate EG0 open. Create `00_engagement/question-queue.md` from the template. Write the charter (`gtm-templates/references/engagement-charter.md`) to `00_engagement/engagement-lifecycle__charter.md` and a short pointer in `00_engagement/brief.md`. Record every assumption in `00_engagement/assumptions.md` (schema `gtm-os/references/schemas/assumption.schema.json`).
 
 ### EG0 checklist
 - [ ] Prior context recovered and listed; no question asks for something already known.
@@ -129,7 +130,7 @@ Governing thought (1–2 sentences) → SCQA (`gtm-frameworks/references/pyramid
 Steps: score with a one-line reason per cell; compute weighted totals with `[CODE]`; run a sensitivity test (shift each weight by ±10 points, renormalize); if the winner changes, say so and name the criterion it hinges on. Then run the "what must be true" test on the winner: find the hardest condition to believe and name the cheapest test for it.
 
 ### 3.3 Recommendation
-Write a decision memo (`gtm-templates/references/decision-memo.md`) to `40_strategy/engagement-lifecycle__options-and-recommendation.md`. Lead with the recommendation and its so-what. If the client says "you decide", take the recommended option and log it as a delegated decision in `00_engagement/decisions.md`.
+Write a decision memo (`gtm-templates/references/decision-memo.md`) to `40_strategy/engagement-lifecycle__options-and-recommendation.md`. Lead with the recommendation and its so-what. Ask "Delegate the option choice to the engagement lead, reviewed at the readout? Recommended: yes" in the next question round. If the client says "you decide", take the recommended option and log it as a delegated decision in `00_engagement/decisions.md`. With no reply: draft Phase 3 for the recommended option (status `drafted`), mark the EG2 exception `blocked`, and put both in the next ask.
 
 ### 3.4 Business case (`40_strategy/engagement-lifecycle__business-case.md` + model file)
 1. Build a value driver tree from the primary metric down to controllable inputs (`gtm-frameworks/references/value-driver-tree.md`).
@@ -144,7 +145,7 @@ Write a decision memo (`gtm-templates/references/decision-memo.md`) to `40_strat
 - [ ] At least 2 genuinely distinct options plus the status quo, scored with reasons.
 - [ ] Sensitivity test run and reported.
 - [ ] Business case inputs are all sourced or labeled assumptions; model file saved.
-- [ ] The approver chose an option (or delegated, logged) in `00_engagement/decisions.md`.
+- [ ] The approver chose an option (or delegated, logged) in `00_engagement/decisions.md`, or EG2 is `blocked` with Phase 3 drafted for the recommended option.
 
 ## 4. Phase 3: Plan
 
@@ -156,14 +157,26 @@ Write a decision memo (`gtm-templates/references/decision-memo.md`) to `40_strat
    - Day 30, foundation: the prerequisite assets exist and are in use (ICP, positioning, tracking).
    - Day 60, engine running: every workstream live; first leading-metric reads against target.
    - Day 90, results: lagging metric read; scale, iterate or kill per workstream; re-score via `gtm-diagnostic` P9.
+   This is the one scheme (day 10/30/60/90) used by the workplan, the GTM plan and the diagnostic roadmap.
 4. Mark the critical path and the WIP limit: at most 3 workstreams active at once (default), and the client-hours budget per week.
 5. Write the approval plan: every contact, publish and spend action expected per sprint, grouped so the approver sees one consolidated ask per sprint (default).
 6. Write `40_strategy/engagement-lifecycle__workplan.md` (`gtm-templates/references/workplan.md`).
+
+### 4.2 Integrated GTM plan (full engagements; `40_strategy/engagement-lifecycle__gtm-plan.md`)
+Inputs in full: `gtm-strategy` P9 (the 90-day plan) and the `gtm-diagnostic` roadmap; also the decision memo and the business case. Do not restate them; integrate and reconcile. Section skeleton, answer-first, at most 4 pages:
+1. Governing thought (1–2 sentences) and the decisions needed from the approver.
+2. Diagnosis: binding constraints and the evidence behind them (Proven, Inferred or Unknown).
+3. Choice: the chosen option, what we stop, and why it beat the alternatives.
+4. Economics: base case with low/high range, break-even condition, top three sensitivities (labelled "model, not a forecast").
+5. 90-day plan: workstreams, owners, milestones at day 10/30/60/90, kill criteria.
+6. Approval plan and risks.
+7. Decisions needed: each with a recommended answer and a date.
 
 ### EG3 checklist
 - [ ] Every workstream maps to named skills and an owner role, with dated milestones at 10/30/60/90.
 - [ ] Every workstream has exit and kill criteria.
 - [ ] The approval plan lists action classes, expected volumes and timing.
+- [ ] Full engagements: `engagement-lifecycle__gtm-plan.md` exists and its 90-day section matches the workplan.
 - [ ] `[APPROVAL]` the approver approved the workplan; approval scope recorded in `00_engagement/approvals.md`.
 
 ## 5. Phase 4: Execute (weekly sprints)
@@ -182,7 +195,7 @@ Write a decision memo (`gtm-templates/references/decision-memo.md`) to `40_strat
 
 ## 6. Phase 5: Measure and iterate
 1. Keep the KPI scorecard current (`gtm-templates/references/kpi-scorecard.md`, maintained by `analytics-roi`) in `70_measurement/`.
-2. Minimum read before judging a leading metric (defaults): outbound, 100 delivered touches or 2 weeks, whichever is later; content, 8 posts; campaigns and experiments, the sample size pre-registered in the experiment brief (`gtm-frameworks/references/experiment-design.md`).
+2. Minimum read before judging a leading metric (defaults): outbound, 100 verified sends or 2 weeks, whichever is later; content, 8 posts; campaigns and experiments, the sample size pre-registered in the experiment brief (`gtm-frameworks/references/experiment-design.md`).
 3. Decide per workstream at each steerco:
 
 | Read (against target, after the minimum read) | Decision | Action |

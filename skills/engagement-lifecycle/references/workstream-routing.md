@@ -9,7 +9,7 @@ Load in Phase 0 (classify), Phase 1 (route hypotheses to skills) and Phase 3 (ma
 | One deliverable, one skill, and every input it needs already exists (for example "draft connection notes for these approved prospects", "build a battlecard against <competitor> from our positioning doc") | Point task: five-line mini-charter in `00_engagement/brief.md`, then run the skill. |
 | One deliverable, but an upstream artifact is missing (an outbound sequence with no ICP; posts with no past-performance analysis) | Engagement-lite: Phase 0, build the missing upstream artifact first and say so, then the deliverable. |
 | An outcome metric, more than one skill, a horizon over 2 weeks, or contact, publishing or spend at volume | Full engagement (all phases, compressed per `engagement-lifecycle/references/phases.md` §8). |
-| Vague ask ("fix our GTM", "we need growth") | Phase 0 question round + `gtm-diagnostic` quick-scan, then classify with §2. |
+| Vague ask ("fix our GTM", "we need growth") | Phase 0 question round + `gtm-diagnostic` quick-scan, then classify with §2. Stop after the round, the provisional quick-scan and one proposed next step until answers arrive or the no-reply date passes. |
 
 Proportionality rule: never run a full lifecycle on a point task. Never answer an engagement-sized ask with a single generic document.
 

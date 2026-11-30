@@ -241,8 +241,85 @@ def check_sizes():
             warn(f"{rel(f)}: {n} lines (> 400)")
 
 
+STATUS_TOKENS = {"identified", "researched", "qualified", "drafted", "QA-passed", "approved", "attempted",
+                  "sent", "verified", "replied", "completed",
+                  # agent hand-back statuses (handoff-contract.md) are a separate vocabulary
+                  "DONE", "DONE_WITH_CONCERNS", "NEEDS_CONTEXT", "BLOCKED"}
+STATUS_RE = re.compile(r"""(?:"status"\s*:\s*"|\bstatus:\s*`?)([A-Za-z_-]+)""")
+DR_PATH_RE = re.compile(r"`?((?:00|10|20|30|40|50|60|70|90)_[a-z]+/[A-Za-z0-9_.<>*{}|-]+)`?")
+
+
+def check_evals(skill_names):
+    f = ROOT / "evals" / "cases.yaml"
+    if not f.exists():
+        return
+    try:
+        data = yaml.safe_load(f.read_text(encoding="utf-8"))
+    except yaml.YAMLError as e:
+        err(f"evals/cases.yaml: invalid YAML: {e}")
+        return
+    cases = data.get("cases", data) if isinstance(data, dict) else data
+    if not isinstance(cases, list):
+        err("evals/cases.yaml: expected a list of cases")
+        return
+    for c in cases:
+        cid = c.get("id", "?")
+        for k in ("id", "prompt"):
+            if k not in c:
+                err(f"evals/cases.yaml {cid}: missing '{k}'")
+        route = c.get("expected_route") or c.get("route") or c.get("expected_skills") or []
+        if isinstance(route, str):
+            route = re.findall(r"[a-z][a-z0-9-]+", route)
+        flat = []
+        for r in route if isinstance(route, list) else []:
+            flat += re.findall(r"[a-z][a-z0-9-]+", r if isinstance(r, str) else json.dumps(r))
+        for r in flat:
+            if "-" in r and r not in skill_names and r not in {"engagement-manager"}:
+                warn(f"evals/cases.yaml {cid}: route names unknown skill '{r}'")
+
+
+def check_status_tokens():
+    for f in list(SKILLS.rglob("*.md")) + list((ROOT / "agents").glob("*.md")):
+        for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            for m in STATUS_RE.finditer(line):
+                tok = m.group(1)
+                if tok.lower() in {"enum", "field", "the", "value", "values", "a", "an", "is", "must", "one", "of"}:
+                    continue
+                if tok not in STATUS_TOKENS and tok.replace("_", "-") not in STATUS_TOKENS:
+                    warn(f"{rel(f)}:{i}: status value '{tok}' not in the status vocabulary")
+
+
+def check_artifact_flow():
+    """Every prior-artifact path consumed somewhere should be produced in some Deliverables table."""
+    produced, consumed = set(), []
+    for f in SKILLS.rglob("SKILL.md"):
+        text = f.read_text(encoding="utf-8")
+        sec = re.search(r"^## Deliverables\s*$(.*?)(?=^## )", text, re.M | re.S)
+        if sec:
+            produced |= {m.group(1) for m in DR_PATH_RE.finditer(sec.group(1))}
+        for m in re.finditer(r"prior-artifact:\s*`?([0-9]{2}_[A-Za-z0-9_/.<>*{}|-]+)", text):
+            consumed.append((f, m.group(1)))
+    pats = [re.compile("^" + re.escape(p).replace(r"\*", ".*").replace(r"<", "").replace(r">", "") + "$") for p in produced]
+
+    def made(path):
+        # boot artifacts created by the router / workspace template
+        if path in {"10_context/client-profile.md"} or path.startswith("00_engagement/") or "..." in path:
+            return True
+        if path in produced or "<" in path or "*" in path:
+            return True
+        stem = path.split("/")[-1]
+        return any(p.endswith(stem) for p in produced) or any(rx.match(path) for rx in pats)
+
+    for f, p in consumed:
+        if not made(p):
+            warn(f"{rel(f)}: consumes '{p}' but no skill's Deliverables table produces it")
+
+
 def main():
     names = check_skills()
+    check_evals(names)
+    check_status_tokens()
+    check_artifact_flow()
     check_library()
     check_agents()
     check_paths()

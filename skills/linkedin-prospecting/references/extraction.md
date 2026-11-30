@@ -29,8 +29,10 @@ Schema mapping when storing rows (`prospect.schema.json`): `connectInMore` -> `c
 | `login wall or checkpoint` | Authwall or verification page | Stop. Report. Never bypass. |
 | `not a people search page` | Wrong page | Open people search results first. |
 | `no profile links found` | Results not rendered or markup changed | Scroll, wait, retry once; else read by eye and log "extractor failed". |
-| `could not isolate result cards` | Card structure changed | Read by eye; update the script only in a development pass and re-test. |
+| `could not isolate result cards` or `no result card has a degree marker` | Card structure changed | Read by eye; update the script only in a development pass and re-test. |
 | `selectors degraded` | Over half the rows lack name, headline or button | Do not use rows; verify by eye; log the failure. |
+
+Regression test: `scripts/tests/run_people_search_tests.py` (fixture `people-search-fixture.html`). Re-run it after any change to the extractor. Links inside "mutual connection" or "follows you" lines are ignored for card isolation, and rows without a degree marker are dropped with a warning.
 
 ## 5. Evidence rules
 - The `evidence` field (card text, max 400 characters) is the source for any personalisation claim. For Tier A/B, open the profile and capture 2-3 lines of the About, current role and recent activity as additional evidence, in your own words plus a short quote only if needed.

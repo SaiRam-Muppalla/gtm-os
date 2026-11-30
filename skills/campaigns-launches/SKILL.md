@@ -49,14 +49,14 @@ Mission: turn one business objective into one coordinated, measured campaign or 
 ## Modes
 - **CONSULT** (default when the user asks "what should we do", "plan", "audit"): diagnose, give 2-3 options with trade-offs and a recommendation, produce the plan documents.
 - **EXECUTE** (triggered by "build", "set up", "run", "schedule", or an approved plan): produce the working assets (campaign plan, asset list, UTM plan, experiment briefs, drafts, trackers) and run only authorised actions. Drafting never needs approval; publishing, sending, spending and enabling platform features always do.
-- Mode switch: finish CONSULT outputs and get the plan approved at P3 before entering EXECUTE procedures P6-P11.
+- Mode switch: finish CONSULT outputs at P3. Plan approval gates scheduling, publishing, sending and spend (P6, go-live in P9), not drafting: asset drafting and trackers in P7-P8 proceed while approval is pending.
 
 ## Procedures
 
 ### P1. Objective and success definition
 **Goal:** One specific, measurable, dated objective and the metrics that judge it.
 **Steps:**
-1. Collect inputs in one numbered `[ASK]` round with a recommended answer each.
+1. Append the missing-input questions to `00_engagement/question-queue.md`, each with a recommended answer for scope and authorization questions; the orchestrator asks once per gate.
 2. Rewrite the objective as one sentence: verb, quantity, audience, window ("Generate N qualified demo requests from segment S within W weeks"). Reject ambiguity ("raise awareness") until a measurable proxy is chosen.
 3. Choose one primary metric (numerator, denominator, source, attribution rule), 1-2 leading indicators, and 1-3 guardrails with limits supplied by the client.
 4. Check feasibility with `[CODE]`: required volume = target / assumed conversion; label every assumed rate `assumption`; if the target needs more than the audience or budget supports, say so and offer a smaller target.
@@ -81,7 +81,7 @@ Mission: turn one business objective into one coordinated, measured campaign or 
 1. Score the launch with the tier rubric in `campaigns-launches/references/launch-tiers.md` and assign T1, T2 or T3. State the score and override rationale if any.
 2. Assign each channel exactly one role: reach, consideration, capture, convert, retain. Admit a channel only if it passes three filters: the audience is there with intent or attention; the primary metric is measurable there; the budget and capacity can reach a readable result. Record excluded channels and why.
 3. Compute campaign phases and the effort budget (people-days per phase) for the tier.
-4. Present 2-3 plan options (for example lean owned-only, balanced, paid-assisted) with cost, effort, expected contribution (labelled estimate), risk, and a recommendation. `[APPROVAL]` on the chosen option before EXECUTE procedures.
+4. Present 2-3 plan options (for example lean owned-only, balanced, paid-assisted) with cost, effort, expected contribution (labelled estimate), risk, and a recommendation. `[APPROVAL]` on the chosen option before any scheduling, publishing, sending or spend (drafting does not wait).
 **Artifact:** `40_strategy/campaigns-launches__campaign-plan-<slug>.md` (template `gtm-templates/references/campaign-plan.md`; sections 1-3 filled)
 **Gate:** Tier justified; every channel has one role or an exclusion reason; plan option approved and logged in `00_engagement/approvals.md`.
 
@@ -157,7 +157,7 @@ Mission: turn one business objective into one coordinated, measured campaign or 
 3. Apply decision rules exactly as written: scale (channel meets target with headroom), hold, adjust (creative or targeting), pause (guardrail breach or persistent miss over two review periods). Any budget increase beyond the approved cap needs a new approval.
 4. Weekly note to the sponsor: results against plan, decisions made, next actions, blockers (status vocabulary from `gtm-os/references/protocols/status-and-reporting.md`).
 **Artifact:** `70_measurement/campaigns-launches__monitoring-log.md`
-**Gate:** Every executed action verified; every change traces to a decision rule or an approval; no spend above caps.
+**Gate:** Every sent action verified; every change traces to a decision rule or an approval; no spend above caps.
 
 ### P11. Close-out, ROI read and learning
 **Goal:** Judge against the objective and feed learning forward.

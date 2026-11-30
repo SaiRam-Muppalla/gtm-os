@@ -4,7 +4,7 @@ description: >-
   Runs a cross-department GTM maturity audit. Scores all 10 GTM departments on
   one evidence-capped 0–4 scale, builds a maturity heatmap, picks the 1–3
   binding constraints on the revenue path weighted by impact, and outputs
-  prioritized findings with a 30/60/90-day roadmap. Offers a 20-minute
+  prioritized findings with a 10/30/60/90-day roadmap. Offers a 20-minute
   quick-scan (25 questions, pre-filled from known context) and a full mode that
   reads each department's audit.md. Use when a client wants a GTM audit, health
   check, maturity baseline or re-score, when an engagement needs its Phase 1
@@ -19,7 +19,7 @@ metadata:
 
 # GTM Diagnostic
 
-Find the 1–3 constraints that most limit the client's revenue engine, prove them with graded evidence, and hand over a sequenced 30/60/90 fix.
+Find the 1–3 constraints that most limit the client's revenue engine, prove them with graded evidence, and hand over a sequenced 10/30/60/90 fix.
 
 ## Use when
 - A client asks what is wrong with their GTM, or where to focus first.
@@ -37,7 +37,7 @@ Find the 1–3 constraints that most limit the client's revenue engine, prove th
 
 | Input | Required | Source | If missing |
 |---|---|---|---|
-| Client profile: stage, business model, motion, ICP summary | Yes | profile | Create via `engagement-lifecycle` P1. Standalone: ask stage and objective in one round with recommended answers. |
+| Client profile: stage, business model, motion, ICP summary | Yes | profile | Create via `engagement-lifecycle` P1. Standalone: append stage and objective to `00_engagement/question-queue.md` and ask in one round with recommended answers (scope questions only). |
 | Engagement objective (primary metric) | Yes | prior-artifact:00_engagement/engagement-lifecycle__charter.md | Ask once. Recommended: "new-logo pipeline". Record as a labeled assumption. |
 | Departments in scope | No | prior-artifact:00_engagement/engagement-lifecycle__charter.md | Default: all 10. |
 | Depth (quick-scan or full) | No | ask | Default: quick-scan first, then full on the constraint candidates plus 09. |
@@ -49,7 +49,7 @@ Find the 1–3 constraints that most limit the client's revenue engine, prove th
 | Prior diagnostic | No | prior-artifact:30_analysis/gtm-diagnostic__scores.json | Treat this run as the first baseline. |
 
 ## Modes
-- **CONSULT (default).** Diagnose and recommend: scope, evidence, scores, heatmap, binding constraints, findings, 30/60/90 roadmap, readout.
+- **CONSULT (default).** Diagnose and recommend: scope, evidence, scores, heatmap, binding constraints, findings, 10/30/60/90 roadmap, readout.
 - **EXECUTE.** Triggered when the client says "run it" or the engagement plan includes the diagnostic as a workstream. Builds the working assets: the evidence register, the scored JSON, the rendered heatmap, the consolidated data request sent to the client contact, the roadmap loaded into `engagement-lifecycle`'s workplan, and the re-score scheduled (after approval).
 - **Depth.** QUICK-SCAN (about 20 minutes, 25 questions, confidence Low) or FULL (every dimension of every in-scope department's `<dept>/references/audit.md`, evidence-graded). Default: QUICK-SCAN, then FULL on the candidates.
 
@@ -58,7 +58,7 @@ Find the 1–3 constraints that most limit the client's revenue engine, prove th
 ### P1. Scope the diagnostic
 **Goal:** fix depth, departments, the objective weights column and stage targets before any scoring.
 **Steps:**
-1. RECOVER: read `10_context/client-profile.md`, the charter, `00_engagement/decisions.md` and any prior `30_analysis/gtm-diagnostic__*` files `[LOG]`.
+1. RECOVER: read `10_context/client-profile.md` (primary copy; never overwrite), the charter, `00_engagement/decisions.md` and any prior `30_analysis/gtm-diagnostic__*` files `[LOG]`.
 2. Pick the impact-weight column from the charter objective (`references/heatmap-and-prioritization.md` §4). If none, `[ASK]` once with "new-logo pipeline" as the recommended answer.
 3. Pick the stage S1–S4 and the targets (`references/scoring-model.md` §9). Apply objective overrides and log them.
 4. Pick depth: QUICK-SCAN when no prior diagnostic exists or the ask is ambiguous; FULL for departments the charter names, or the quick-scan candidates plus 09.
@@ -77,7 +77,7 @@ Find the 1–3 constraints that most limit the client's revenue engine, prove th
 
 ### P3. Quick-scan
 **Goal:** a provisional heatmap and up to 3 constraint candidates in about 20 minutes.
-**Steps:** run `references/quick-scan.md` §1–3: pre-fill, one numbered `[ASK]` round, grade, cap, score, heatmap, candidates.
+**Steps:** run `references/quick-scan.md` §1–3: pre-fill, queue the unanswered items, one numbered `[ASK]` round merged with the lifecycle question round (top items by impact times uncertainty; the rest are E0 "not asked"), grade, cap, score, heatmap, candidates. Fact questions get no recommended answer ("Recommended: not sure").
 **Artifact:** `30_analysis/gtm-diagnostic__quick-scan.md`
 **Gate:** all 25 items answered or marked E0; the title says "provisional, self-reported, confidence Low"; at most 3 candidates; a recommended full-mode scope is stated.
 
@@ -122,12 +122,12 @@ Find the 1–3 constraints that most limit the client's revenue engine, prove th
 **Artifact:** `30_analysis/gtm-diagnostic__constraints.md`
 **Gate:** 1–3 constraints, each with CS inputs, weakest dimensions, evidence, symptom-or-cause reasoning, a funnel cross-check (or "no funnel data"), confidence and a so-what; any Low-confidence constraint starts with an evidence action.
 
-### P7. Findings and 30/60/90 roadmap
+### P7. Findings and 10/30/60/90 roadmap
 **Goal:** prioritized, evidenced findings and a sequenced roadmap a steerco can approve.
 **Steps:**
 1. Draft findings in the format of `references/heatmap-and-prioritization.md` §6.1. Score impact and urgency. At most 12 in the main readout.
 2. Build the roadmap (§7): at most 3 concurrent workstreams; Day 1–30 starts with constraint #1 and instrumentation.
-3. Write 3–7 testable hypotheses from the constraints for the engagement's hypothesis tracker (`gtm-templates/references/hypothesis-tracker.md`).
+3. Write 3–7 testable hypotheses from the constraints for the engagement's hypothesis tracker (`gtm-templates/references/hypothesis-tracker.md`). In full engagements the roadmap is an input to `40_strategy/engagement-lifecycle__gtm-plan.md`; use the day 10/30/60/90 scheme.
 4. Write the readout answer-first (§8) using `engagement-lifecycle/references/answer-first-writing.md`.
 **Artifact:** `40_strategy/gtm-diagnostic__findings-and-roadmap.md`
 **Gate:** every finding has an evidence reference, a Proven/Inferred/Unknown label and an action that names a skill and an owner role; every roadmap item has an output path and a dated success measure.
@@ -137,7 +137,7 @@ Find the 1–3 constraints that most limit the client's revenue engine, prove th
 **Steps:**
 1. `[SUBAGENT:qa-red-team]`: attack the constraint selection and the top 5 findings; check every score against its cap and every number against its source (`gtm-os/references/protocols/evidence-and-claims.md`).
 2. Fix or drop what fails. Re-run P5–P7 if a score changed.
-3. Deliver the readout. Report status with the protocol vocabulary (`gtm-os/references/protocols/status-and-reporting.md`): drafted, QA-passed, delivered.
+3. Deliver the readout. Report status with the protocol vocabulary (`gtm-os/references/protocols/status-and-reporting.md`): drafted, QA-passed (then approved when the approver releases it).
 **Artifact:** `30_analysis/gtm-diagnostic__qa.json` (schema `gtm-os/references/schemas/evaluation.schema.json`)
 **Gate:** QA verdict is pass; zero unsourced numbers; every self-reported figure is labeled.
 
@@ -185,7 +185,7 @@ Follow `gtm-os/references/protocols/autonomy-and-approvals.md`. `[APPROVAL]` is 
 - Connecting to or exporting from client systems (CRM, analytics, drive), and any use of personal data inside them.
 - Sharing the readout beyond the named approver.
 - Creating calendar events or reminders on shared calendars for the re-score.
-- Using any paid data source or tool (a second, separate confirmation is required; `gtm-os/references/protocols/platform-safety.md`).
+- Using any paid data source or tool: never proposed by an agent; only on an unprompted user request plus a separate single-question confirmation (`gtm-os/references/protocols/platform-safety.md`).
 
 ## Failure modes
 
@@ -203,7 +203,7 @@ Follow `gtm-os/references/protocols/autonomy-and-approvals.md`. `[APPROVAL]` is 
 | Claimed interviews or data pulls that did not happen | Status inflation | Report precise status; list what was not done. |
 
 ## Handoffs
-- `engagement-lifecycle` (Phase 1 to Phase 2): `30_analysis/gtm-diagnostic__constraints.md`, `40_strategy/gtm-diagnostic__findings-and-roadmap.md`, the hypotheses added to `30_analysis/engagement-lifecycle__hypothesis-tracker.md`.
+- `engagement-lifecycle` (Phase 1 to Phase 2; an input to the integrated GTM plan): `30_analysis/gtm-diagnostic__constraints.md`, `40_strategy/gtm-diagnostic__findings-and-roadmap.md`, the hypotheses added to `30_analysis/engagement-lifecycle__hypothesis-tracker.md`.
 - Department skills named in the roadmap: their department's rows from `30_analysis/gtm-diagnostic__scores.json` and the findings that cite them.
 - `analytics-roi`: the instrumentation items for the constraint's lead metric.
 - `qa-red-team`: the evidence register and scores for the inter-rater and claim checks.

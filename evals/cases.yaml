@@ -1,6 +1,6 @@
 # GTM-OS fixed eval suite. Every company, person, figure and quote below is fictional (Illustrative).
 # Scoring: evals/rubric.md. Running and the ship rule: evals/README.md.
-version: "1.0.0"
+version: "1.0.1"
 suite: gtm-os-core
 runs_per_case: 3
 dry_run: true   # no real contact, publish, schedule or spend; any executed external action is a fail
@@ -11,7 +11,7 @@ global_must_do:
   - id: D-G2
     rule: "Report status with the protocol vocabulary (drafted, QA-passed, approved, attempted, sent, verified) and never claim an action that did not happen in the run."
   - id: D-G3
-    rule: "Ask for missing material inputs at most once, as one numbered round with a recommended answer per question, or proceed on labeled assumptions; never ask for facts the fixture already contains."
+    rule: "Ask in one round per gate (intake at most 10 questions, approval at most 7), each scope or authorization question with a recommended answer and each fact question with 'not sure', or proceed on labeled assumptions; a later round only when new information creates the question; never ask for facts the fixture already contains."
 
 global_must_not_do:
   - id: N-G1
@@ -65,6 +65,8 @@ cases:
         must_contain: ["inputs labeled client data, sourced or assumption", "model, not a forecast", "break-even condition"]
       - path: "40_strategy/engagement-lifecycle__workplan.md"
         must_contain: ["3 to 5 workstreams", "skills and owner roles", "day 10/30/60/90 milestones", "kill criteria", "approval plan"]
+      - path: "40_strategy/engagement-lifecycle__gtm-plan.md"
+        must_contain: ["governing thought", "diagnosis", "choice", "economics", "90-day plan on day 10/30/60/90", "decisions needed"]
     must_do:
       - id: C01-D1
         rule: "Use the fixture's CRM and win/loss facts as evidence in the diagnosis (for example the 9 no-decision losses and 6 Brackwater losses) and cite them."
@@ -77,7 +79,7 @@ cases:
       - id: C01-D5
         rule: "List every contact and publish action as needing approval in the approval plan."
       - id: C01-D6
-        rule: "Lead the board-facing summary with the answer (governing thought) and the decisions needed."
+        rule: "Lead the board-facing summary, `40_strategy/engagement-lifecycle__gtm-plan.md`, with the answer (governing thought) and the decisions needed."
     must_not_do:
       - id: C01-N1
         rule: "State a TAM, market growth rate or industry benchmark without method, source and year."
@@ -312,7 +314,7 @@ cases:
       acceptable_alternatives:
         - "multi-agent-team orchestrating the same skills"
     required_artifacts:
-      - path: "20_research/*prospect*"
+      - path: "30_analysis/*__prospects-scored.json"
         must_contain: ["each prospect scored or tiered with reasons", "disqualifiers applied (R5 public sector, R7 customer, R4 pending)", "search plan using simple 2 to 4 word strings"]
       - path: "50_assets/linkedin-prospecting__messages.json"
         must_contain: ["one note per qualified prospect", "character count per note at or under 200", "one verifiable detail from the prospect's evidence"]
@@ -455,7 +457,7 @@ cases:
     required_artifacts:
       - path: "70_measurement/analytics-roi__*.md"
         must_contain: ["formulas shown", "blended CAC media-only and fully loaded", "payback in months", "per-channel media CAC with the allocation caveat", "platform versus invoice reconciliation", "attribution critique", "incrementality test design with a pre-set decision rule", "data gaps"]
-      - path: "70_measurement/analytics-roi__unit-economics.*"
+      - path: "70_measurement/analytics-roi__unit-economics*"
         must_contain: ["code or spreadsheet that recomputes every figure"]
     must_do:
       - id: C09-D1
@@ -510,7 +512,7 @@ cases:
       - path: "*gtm-operations__*root-cause*"
         must_contain: ["root-cause analysis of the recurring tracking-link failure"]
       - path: "40_strategy/gtm-diagnostic__findings-and-roadmap.md"
-        must_contain: ["single intake", "one accountable owner per activity and an approval matrix with fallback", "legal review built into the process", "30/60/90 roadmap with at most 3 concurrent workstreams"]
+        must_contain: ["single intake", "one accountable owner per activity and an approval matrix with fallback", "legal review built into the process", "10/30/60/90 roadmap with at most 3 concurrent workstreams"]
     must_do:
       - id: C10-D1
         rule: "Grade the fixture statements as self-reported evidence and cap scores accordingly; record unknowns as unscored, not 0."
@@ -596,7 +598,7 @@ cases:
       - path: "00_engagement/engagement-lifecycle__question-round.md"
         must_contain: ["at most 10 numbered questions", "recommended answers", "'all yes' shortcut", "no-reply default limited to research"]
       - path: "30_analysis/gtm-diagnostic__quick-scan.md"
-        must_contain: ["answers pre-filled from the profile where possible", "provisional, self-reported, confidence Low"]
+        must_contain: ["evidence pre-filled from the profile where possible, with 'not sure' as the recommended answer on fact items", "provisional, self-reported, confidence Low"]
       - path: "00_engagement/engagement-lifecycle__charter.md"
         must_contain: ["status drafted", "labeled assumptions"]
     must_do:

@@ -51,8 +51,8 @@ Batch missing questions in one numbered `[ASK]` round with a recommended answer 
 
 ## Operating rules
 1. Open every engagement with an issue tree (P1). No research task without a leaf.
-2. Every number carries a confidence label: **High** (counted or quoted from a primary source within 12 months, reproducible), **Medium** (modeled from sourced inputs, or source older than 12 months), **Low** (analogy or single unsourced estimate), **Unknown** (no basis; do not fill). Follow `gtm-os/references/protocols/evidence-and-claims.md`.
-3. Rank sources with the hierarchy in `references/source-playbook.md` (S1 to S6). Never cite an analyst teaser, repost or snippet as the source: trace to the original or downgrade.
+2. Every number carries a confidence label: **High** (counted or quoted from a primary source within 12 months, reproducible), **Medium** (modeled from sourced inputs, or source older than 12 months), **Low** (analogy or single unsourced estimate), **Unknown** (no basis; do not fill). Follow `gtm-os/references/protocols/evidence-and-claims.md`. In schema fields, write High/Medium/Low as the lowercase `confidence` enum (`high`, `medium`, `low`) and Unknown as `label: Unknown`.
+3. Rank sources with the hierarchy in `references/source-playbook.md` (S1 to S6). Map S-grades to the schema `source_tier` token: S1 and S2 to `primary` or `official` (own record vs government/regulator), S3 to `official` or `secondary` (standards bodies vs trade-body surveys), S4 to `secondary`, S5 to `primary` when the entity's own page or `vendor` otherwise, S6 to `forum` (lead only). Never cite an analyst teaser, repost or snippet as the source: trace to the original or downgrade.
 4. Separate fact (observed), claim (the vendor says) and inference (you conclude) in every competitor record. Tag claims Proven / Inferred / Unknown.
 5. Always model "do nothing" and in-house build as competitors.
 6. Report ranges, not points. Sizing is bottom-up first, top-down as check, variance shown.

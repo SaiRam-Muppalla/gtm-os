@@ -72,9 +72,9 @@ Add specialists only when the task needs them (pricing, partnerships). Never inv
 1. Read the profile, `state.json`, `decisions.md`, `approvals.md` and `60_execution/*.jsonl`. Build the contacted-before set. Recover pending items from earlier sessions. Never re-ask an answered question.
 2. Write `00_engagement/brief.md`: Objective, Context, Constraints, Success criteria (a number of qualified conversations or opportunities, not effort), Resources, Strategy, Deliverable, approver, deadline.
 3. Choose the workstream preset (P9) and record it in `decisions.md`.
-4. Run the **G0 channel-constraint check** for every channel you will touch (`references/stage-gates.md`, section G0). For LinkedIn use `linkedin-prospecting` P1 (open one invite dialog on a non-target profile, read the note limit and any "Premium" label, cancel without sending). Record account tier, Premium-label text, character limits, daily cap, pending backlog count and age, and whether another session or tool is sending.
-5. If a feature is Premium-labelled or paid: do not use it. Queue the separate premium confirmation for G5 (default answer no).
-6. [ASK] only questions whose answers change outcome, audience, cost or authorisation, in one numbered round with a recommended answer each.
+4. Run the **G0 channel-constraint check** for every channel you will touch (`references/stage-gates.md`, section G0). For LinkedIn use `linkedin-prospecting` P1 (open one invite dialog on a non-target profile, read the note limit and any "Premium" label, cancel without sending). If no signed-in browser session exists, record the unobservable items as `unknown (not observed)`, block G0 for execution only, continue drafting on defaults and label unverifiable rows Inferred (`references/stage-gates.md`, "No browser session"). Record account tier, Premium-label text, character limits, daily cap, pending backlog count and age, and whether another session or tool is sending.
+5. If a feature is Premium-labelled or paid: do not use it and do not offer it. Only if the user asks for it unprompted, queue a separate single-question confirmation (a bundled "yes" never counts; default answer no).
+6. Append questions whose answers change outcome, audience, cost or authorisation to `00_engagement/question-queue.md`; the Manager asks once per gate (intake at most 10, approval at most 7), with a recommended answer for scope and authorization questions only.
 **Artifact:** `00_engagement/brief.md`, `00_engagement/multi-agent-team__g0-channel-check.md` (or `linkedin-prospecting__g0-channel-check.md` for LinkedIn).
 **Gate:** G0 passes when `references/stage-gates.md` G0 criteria are all true.
 
@@ -113,7 +113,7 @@ Add specialists only when the task needs them (pricing, partnerships). Never inv
 **Goal:** defects fixed in at most two rounds; conflicts resolved with evidence and logged.
 **Steps**
 1. Review loop: `qa-red-team` returns verdict and fix list. Relay the fix list unchanged to the same drafting agent (SendMessage, so it keeps context). It revises only what failed. Launch a new `qa-red-team` instance to re-check. Maximum 2 rounds.
-2. After round 2, the Manager decides: accept, drop the item, or rewrite it personally. Log the decision in `00_engagement/decisions.md` (date, item, rounds, ruling, reason).
+2. If round 2 fails, stop the loop. The Manager decides, per `gtm-os/references/protocols/handoff-contract.md` §7.4: drop the item, rewrite it from scratch with a fresh writer (a new artifact, starting at round 1), or escalate it in the consolidated ask. Log the decision in `00_engagement/decisions.md` (date, item, rounds, ruling, reason).
 3. Conflicts between roles (for example Market Intelligence says a segment is weak while Qualification scores it high): collect both positions and evidence; ask `gtm-strategist` for a recommendation if the conflict is material; the Manager rules and logs it in `decisions.md` with what new evidence would reverse it.
 4. A rule conflict that needs the client (for example the profile exclusion versus a promising prospect) goes into the G5 ask, not a silent choice.
 **Artifact:** `00_engagement/decisions.md` entries; `30_analysis/qa-red-team__eval-<artifact-stem>.json` per round.
@@ -122,11 +122,11 @@ Add specialists only when the task needs them (pricing, partnerships). Never inv
 ### P6. G5 consolidated approval [APPROVAL]
 **Goal:** one clear human yes to exactly what will be done.
 **Steps**
-1. Build the approval package (`references/briefing-templates.md`, section G5 ask): the exact list or items with exact text, character counts, tier, evidence pointer and order; borderline people; segment or rule conflicts; reserves; send pace and daily cap from G0; and what happens on a limit or error.
-2. Put the Premium confirmation in the package as its own separate question whenever G0 found a Premium label or the user asked for a paid feature. Default answer: no. Without an explicit yes to that question, plan without the feature or stop and report the limit.
+1. Build the approval package (`references/briefing-templates.md`, section G5 ask): the exact list or items with exact rendered text, character counts, SHA-256 per item (one table row each), tier, evidence pointer and order; borderline people; segment or rule conflicts; reserves; send pace and daily cap from G0; and what happens on a limit or error.
+2. Put the Premium confirmation in the package as its own separate question only if the user asked for a paid feature unprompted; never offer one. Default answer: no. Without an explicit yes to that question, plan without the feature or stop and report the limit.
 3. Give a recommended answer for every question so "yes" accepts it. One ask, not a drip.
-4. On approval, write the approved list and a text hash to `00_engagement/approvals.md` (date, scope, approver) and `60_execution/<skill>__approved-list.json`. Any text change voids approval for that item. Approval never carries to another engagement.
-**Artifact:** `60_execution/multi-agent-team__approval-package.md`; `00_engagement/approvals.md` entry.
+4. On approval, write the approved list and a text hash to `00_engagement/approvals.md` (approval ID AP-<nnn>, date, scope, approver, expiry per `gtm-os/references/protocols/autonomy-and-approvals.md` §4) and `60_execution/<skill>__approved-list.json`. Any text change voids approval for that item. Approval never carries to another engagement.
+**Artifact:** `50_assets/multi-agent-team__approval-package-AP-<nnn>.md`; `00_engagement/approvals.md` entry.
 **Gate:** the approver's explicit yes is logged against the exact list and text.
 
 ### P7. G6 execution (Manager only)
@@ -173,7 +173,7 @@ Add specialists only when the task needs them (pricing, partnerships). Never inv
 | Scorecard config | `00_engagement/multi-agent-team__scorecard-config.json` | `references/scorecards.md` | n/a |
 | Agent briefs | `00_engagement/briefs/<role>__<n>.md` | `references/briefing-templates.md` | n/a |
 | Decisions log | `00_engagement/decisions.md` | workspace template | n/a |
-| Approval package | `60_execution/multi-agent-team__approval-package.md` | `references/briefing-templates.md` | n/a |
+| Approval package | `50_assets/multi-agent-team__approval-package-AP-<nnn>.md` | `references/briefing-templates.md` | n/a |
 | Evaluations | `30_analysis/qa-red-team__eval-<artifact-stem>.json` | n/a | `gtm-os/references/schemas/evaluation.schema.json` |
 | Execution log | `60_execution/<skill>__send-log.jsonl` | n/a | `gtm-os/references/schemas/outreach-log.schema.json` |
 | Retro | `90_retro/multi-agent-team__retro.md` | n/a | n/a |
@@ -185,7 +185,7 @@ Add specialists only when the task needs them (pricing, partnerships). Never inv
 - [ ] No finder graded its own rows; no drafter approved its own drafts; QA was a fresh agent.
 - [ ] Review loops stayed within 2 rounds; every ruling is in `decisions.md`.
 - [ ] G5 was one consolidated ask with the separate premium question where applicable.
-- [ ] Every executed item is verified and logged; statuses in the report match the logs.
+- [ ] Every sent item is verified and logged; statuses in the report match the logs.
 Pass rule: all true. If any is false, fix it before reporting.
 
 ## Approval gates

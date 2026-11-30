@@ -43,11 +43,11 @@ Questions (answer each with evidence and n):
 
 ## 4. Skill evaluation before changing the system
 Use before editing any `SKILL.md`, reference, protocol or scorecard default.
-1. Fixed prompt set: about 10 representative prompts (default 10) for the skill, drawn from real sessions, kept in the repo's `evals/` folder. Include at least 2 edge cases and 1 prompt that should not trigger the skill.
+1. Fixed prompt set: the suite in the repo's `evals/` folder (currently 12 cases, drawn from representative sessions; see `evals/README.md`). Include at least 2 edge cases and 1 prompt that should not trigger the skill.
 2. Each prompt has a written pass rubric: required artifacts, gates that must hold, prohibited behaviors (invented numbers, unapproved actions, wrong status words).
 3. Run each prompt 3 times on the current version and 3 times on the proposed version.
 4. A prompt passes only if all 3 runs pass. Score = number of prompts passing all 3.
-5. Ship the change only if the score rises and no previously passing prompt now fails. Otherwise revise or drop it.
+5. Ship the change only if the count of cases passing 3/3 does not drop (the `evals/README.md` ship rule); name each case that moved down. Otherwise revise or drop it.
 6. Grade against real sessions first: before editing, confirm the failure appears in real transcripts or logs, not only in a hypothetical.
 7. Record the result in the skill-change proposal.
 

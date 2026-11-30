@@ -4,9 +4,9 @@ Load for QUICK-SCAN depth. It produces a provisional heatmap and 1–3 constrain
 
 ## 1. Rules
 
-1. Pre-fill first. Before asking anything, answer every question you can from the profile (`10_context/client-profile.md`), the data room and outside-in research (website, public LinkedIn pages, job ads, review sites; `[WEB_SEARCH]`, `[WEB_FETCH]`). Present each pre-filled answer as the recommended answer, with its source, so the client only confirms or corrects.
-2. One round. Send all unanswered questions in one numbered message `[ASK]`. Live call: about 40 seconds per question, 2 minutes to open and 2 to close. Async: the same list as a form; the client replies with option numbers.
-3. Every question has an evidence hook ("Name it: …"). An answer with the hook filled is E2; an answer without it is E1 (`gtm-diagnostic/references/scoring-model.md` §2). A pasted or shared artifact plus a dated use is E3.
+1. Pre-fill first. Before asking anything, answer every question you can from the profile (`10_context/client-profile.md`), the data room and outside-in research (website, public LinkedIn pages, job ads, review sites; `[WEB_SEARCH]`, `[WEB_FETCH]`). Show each pre-filled observation with its source as evidence, but never as a recommended answer: diagnostic fact questions carry "Recommended: not sure". The client confirms or corrects with the "Name it" hook.
+2. One round. Append unanswered questions to `00_engagement/question-queue.md`; the orchestrator sends one numbered message `[ASK]` merged with the lifecycle question round, within the intake cap of 10: the top items by impact times uncertainty that the profile does not answer. The rest are scored E0 "not asked" and listed in the data request. Live call: about 40 seconds per question, 2 minutes to open and 2 to close. Async: the same list as a form; the client replies with option numbers.
+3. "All yes" never lifts a fact item above E0: only an answer with the hook filled is E2, a bare confirmation is E1 at most, and an unanswered item stays E0. Every question has an evidence hook ("Name it: …"). An answer with the hook filled is E2; an answer without it is E1 (`gtm-diagnostic/references/scoring-model.md` §2). A pasted or shared artifact plus a dated use is E3.
 4. Score each answer `min(option, cap)`. Keep the uncapped option as `claimed_level`.
 5. Do not debate answers during the scan. Note contradictions and move on; they become "claims to verify".
 6. Never contact anyone other than the client contact who asked for the scan.

@@ -2,7 +2,8 @@
  * people-search-extract.js
  * READ-ONLY console script: extracts the people-search result cards that are currently visible on screen into JSON.
  * It never clicks, types, scrolls, navigates or sends anything. It only reads the DOM of the page you already opened.
- * TEST STATUS: verified on a synthetic (fictional) DOM in headless Chromium on 29 Nov 2026, including the failure paths. It has NOT
+ * TEST STATUS: verified in headless Chromium (Playwright) on a synthetic, fictional DOM with 10 result cards, including mutual-connection and
+ * "follows you" links and the failure paths: `python3 -I scripts/tests/run_people_search_tests.py` (29 Nov 2026). It has NOT
  * been run against live LinkedIn markup: on first use, compare the first 3 rows with the screen and log the result in the engagement.
  *
  * HOW TO RUN [BROWSER]
@@ -24,13 +25,17 @@
  *   - URL contains authwall, login, checkpoint -> 'login wall or checkpoint: stop and report, do not bypass'
  *   - zero /in/ profile links                  -> 'no profile links found (markup changed or results not rendered)'
  *   - no card groups resolved                  -> 'could not isolate result cards'
+ *   - cards resolved but none shows a degree marker (1st/2nd/3rd) -> 'no result card has a degree marker (markup changed)'
  *   - more than half the rows lack a name or a headline, or more than half have button 'Unknown'
  *                                              -> 'selectors degraded: ...' (rows are still returned under `rows` for inspection)
  *   Minor issues (a missing location, a duplicate slug) are listed in `warnings`.
  *
  * HOW CARDS ARE FOUND (no brittle class names)
  *   For every a[href*="/in/"], climb parents until the ancestor would contain a second distinct profile slug; the last ancestor
- *   with exactly one slug is the card. Text lines are then parsed around the degree marker ("2nd" etc.):
+ *   with exactly one slug is the card. Secondary links are ignored when counting slugs and when seeding cards: an /in/ anchor that
+ *   sits inside a short block (under 160 characters) whose text matches /mutual connection|follows you/i and that shows no degree
+ *   marker (for example "Alex Doe and 3 other mutual connections") is a mention of another person, not a result card.
+ *   Rows without a degree marker are dropped (counted in warnings), because every real people-search card shows one. Text lines are then parsed around the degree marker ("2nd" etc.):
  *   name = line(s) before it, headline = next line, location = line after that. Buttons are matched by visible text or aria-label.
  *
  * GUARDRAILS
@@ -51,9 +56,23 @@
   const links = [...document.querySelectorAll('a[href*="/in/"]')].filter((a) => slugOf(a.getAttribute('href')));
   if (!links.length) return fail('no profile links found (markup changed or results not rendered)');
 
-  const slugsIn = (el) => new Set([...el.querySelectorAll('a[href*="/in/"]')].map((a) => slugOf(a.getAttribute('href'))).filter(Boolean));
+  const MENTION = /mutual connections?|follows? you/i;
+  const DEGREE_ANY = /\b(1st|2nd|3rd)\b/i;
+  // Secondary link: a mention inside a short "mutual connection(s)" / "follows you" block, never a card's own profile link.
+  const isMention = (a) => {
+    let n = a;
+    for (let i = 0; i < 6 && n && n !== document.body; i++, n = n.parentElement) {
+      const t = clean(n.innerText || n.textContent || '');
+      if (t.length >= 160) break;
+      if (MENTION.test(t) && !DEGREE_ANY.test(t)) return true;
+    }
+    return false;
+  };
+  const primaryLinks = links.filter((a) => !isMention(a));
+  if (!primaryLinks.length) return fail('could not isolate result cards (only mutual-connection links found)');
+  const slugsIn = (el) => new Set([...el.querySelectorAll('a[href*="/in/"]')].filter((a) => primaryLinks.includes(a)).map((a) => slugOf(a.getAttribute('href'))).filter(Boolean));
   const cards = new Map();
-  for (const a of links) {
+  for (const a of primaryLinks) {
     const slug = slugOf(a.getAttribute('href'));
     if (cards.has(slug)) continue;
     let node = a, best = null;
@@ -100,6 +119,7 @@
       const rest = lines.filter((l) => !NOISE.test(l) && !/^View .* profile$/i.test(l));
       name = rest[0] || null; headline = rest[1] || null; location_ = rest[2] || null;
     }
+    if (degree === null) { out.warnings.push('dropped, no degree marker: ' + slug); continue; }
     const b = buttonState(card);
     if (seen.has(slug)) { out.warnings.push('duplicate slug skipped: ' + slug); continue; }
     seen.add(slug);
@@ -113,6 +133,7 @@
 
   out.count = out.rows.length;
   const n = out.rows.length;
+  if (!n) return fail('no result card has a degree marker (markup changed or results not rendered); verify by eye, do not guess');
   const noName = out.rows.filter((r) => !r.name).length;
   const noHead = out.rows.filter((r) => !r.headline).length;
   const unk = out.rows.filter((r) => r.button === 'Unknown').length;

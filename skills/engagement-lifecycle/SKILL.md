@@ -42,7 +42,7 @@ Turn any GTM ask into a scoped, governed engagement and run it end to end, as co
 | Input | Required | Source | If missing |
 |---|---|---|---|
 | Client ask, verbatim | Yes | ask | Stop: nothing to scope. |
-| Client profile | Yes | profile | Copy `profiles/_template.md` to `profiles/<client>.md`, fill from research, confirm in the question round. |
+| Client profile | Yes | profile | Use `10_context/client-profile.md` if it exists (never overwrite it). Else draft it from `profiles/_template.md` and research (no approval needed) and confirm in the question round. Promoting it to `profiles/<client>.md` needs approval. |
 | Prior engagement state | No | prior-artifact:00_engagement/state.json | Treat as a new engagement. |
 | Objective and primary metric | Yes | ask | Question round item 1 with a recommended answer; labeled assumption until confirmed. |
 | Metric baselines | Yes | connector:crm, ask | Write "measure in week 1" and add to the data request. |
@@ -65,23 +65,12 @@ Turn any GTM ask into a scoped, governed engagement and run it end to end, as co
 1. RECOVER: read the profile, any existing `workspace/<slug>/`, decisions, approvals, status and prior outputs (`references/phases.md` §1.1) `[LOG]`. List confirmed facts, assumptions, stale items and open items.
 2. Classify with `references/workstream-routing.md` §1–2: point task, engagement-lite, full engagement or vague. A point task gets a five-line mini-charter in `00_engagement/brief.md` and goes straight to its skill; stop this procedure there. Use the route table:
 
-   | Ask pattern | Type | Skill sequence (→ serial, ∥ parallel, [ ] optional) |
-   |---|---|---|
-   | "Fix our GTM", vague | classify | `gtm-diagnostic` (quick-scan) → reclassify |
-   | "Build our GTM plan" | Full GTM build | `gtm-diagnostic` → `market-intelligence` ∥ `customer-research` → `positioning-messaging` → `gtm-strategy` → `demand-generation` ∥ `outbound-sequences` ∥ `content-thought-leadership` → `analytics-roi` |
-   | "We launch on <date>" | Launch | `customer-research` → `positioning-messaging` → `campaigns-launches` ∥ `linkedin-content-engine` → `demand-generation` → `analytics-roi` |
-   | "Pipeline is dry" | Pipeline rescue | `gtm-diagnostic` → `analytics-roi` → `account-research-prospecting` → `outbound-sequences` ∥ `linkedin-prospecting` → `sales-execution` |
-   | "Buyers can't tell us apart" | Repositioning | `market-intelligence` ∥ `customer-research` → `positioning-messaging` → `content-thought-leadership` → `campaigns-launches` → `sales-execution` |
-   | "Should we enter <market>?" | Market entry | `market-intelligence` → `customer-research` → `gtm-strategy` → [`partner-channel-gtm`] → `positioning-messaging` → `demand-generation` ∥ `outbound-sequences` |
-   | "Our ops are breaking" | Ops scale-up | `gtm-diagnostic` → `gtm-operations` → `analytics-roi` → [`multi-agent-team`] |
-   | "Grow our LinkedIn" | LinkedIn growth | `linkedin-presence` → `content-thought-leadership` → `linkedin-content-engine` → [`linkedin-prospecting`] → `analytics-roi` |
-   | "Set up outbound", ABM, partners, sub-vendoring | Outbound program | `customer-research` → `account-research-prospecting` → [`partner-channel-gtm`] → `outbound-sequences` ∥ `linkedin-prospecting` → `sales-execution` → `analytics-roi` |
-   | One deliverable, inputs ready | Point task | the single skill (`references/workstream-routing.md` §3) |
+   The one route table is `references/workstream-routing.md` §3 (ask pattern, type, skill sequence, first artifact); do not keep a second copy. Vague asks: `gtm-diagnostic` quick-scan, then reclassify.
 
-3. If the ask is vague, run `gtm-diagnostic` P1–P3 (quick-scan, pre-filled from known context) alongside the question round, then reclassify.
+3. If the ask is vague, run `gtm-diagnostic` P1–P3 (quick-scan, pre-filled from known context) and merge its questions into the one question round (step 6), then reclassify. The first deliverable for a vague ask is the question round, the provisional quick-scan and one proposed next step. Then stop until answers arrive or the no-reply date passes; do not start Phase 1 work that depends on them.
 4. Create the workspace: copy `gtm-os/assets/workspace/` to `workspace/<slug>/`; initialize `00_engagement/state.json` (schema `gtm-os/references/schemas/engagement-state.schema.json`).
 5. Draft the charter (`gtm-templates/references/engagement-charter.md`) from known facts, with recommended values for every unknown: objective, success metrics (`references/phases.md` §1.3), constraints (§1.4), stakeholders and approver (§1.5), budget, horizon, scope in and out, kill criteria.
-6. `[ASK]` one numbered question round, at most 10 questions, each with a recommended answer worded so "yes" accepts it, plus the no-reply default (`references/phases.md` §1.6).
+6. `[ASK]` one merged question round from `00_engagement/question-queue.md` (skills append, you ask), at most 10 questions: the top items by impact times uncertainty that the profile does not answer; the rest become E0 "not asked" in the data request. Scope and authorization questions carry a recommended answer worded so "yes" accepts it; diagnostic fact questions carry "not sure". Add the no-reply default (`references/phases.md` §1.6).
 7. On reply: update the charter, `00_engagement/assumptions.md` (schema `gtm-os/references/schemas/assumption.schema.json`) and `00_engagement/decisions.md`; set `00_engagement/state.json` to phase 1.
 **Artifact:** `00_engagement/engagement-lifecycle__charter.md`, `00_engagement/engagement-lifecycle__question-round.md`
 **Gate EG0:** every charter field is filled or a labeled assumption; one primary metric with leading metrics and guardrails; one approver named; the question round was sent once and answered, or the no-reply default applies (research and analysis only).
@@ -108,8 +97,8 @@ Turn any GTM ask into a scoped, governed engagement and run it end to end, as co
 2. Score them on the default criteria and weights with a reason per cell; compute totals and a ±10-point weight sensitivity test with `[CODE]` (§3.2).
 3. Run the "what must be true" test on the leader; name the hardest condition and its cheapest test.
 4. Write the recommendation as a decision memo with the so-what first (`gtm-templates/references/decision-memo.md`, `gtm-frameworks/references/pyramid-principle.md`).
-5. Build the business case (§3.4): value driver tree, inputs labeled client data / sourced / assumption, low-base-high scenarios in a saved model file, break-even condition, top three sensitivities. Title it "model, not a forecast".
-6. `[ASK]` the approver to choose. If they delegate, take the recommendation and log it as a delegated decision.
+5. Build the business case (§3.4): if the client gave no target, run the low/base/high sensitivity table and label any target "scenario, assumption A-n, confirm at EG2"; never stop. Value driver tree, inputs labeled client data / sourced / assumption, low-base-high scenarios in a saved model file, break-even condition, top three sensitivities. Title it "model, not a forecast".
+6. `[ASK]` the approver to choose, in the next question round. Include the item "Delegate the option choice to the engagement lead, reviewed at the readout? Recommended: yes". If they delegate, take the recommendation and log it as a delegated decision. With no reply, draft Phase 3 for the recommended option (status `drafted`), mark the EG2 exception `blocked`, and put both in the next ask; never treat silence as the choice.
 **Artifact:** `40_strategy/engagement-lifecycle__options-and-recommendation.md`, `40_strategy/engagement-lifecycle__business-case.md`, `40_strategy/engagement-lifecycle__business-case-model.py` (or `.csv`)
 **Gate EG2:** at least 2 genuinely distinct options scored with reasons; sensitivity reported; every business-case input sourced or labeled; the choice logged in `00_engagement/decisions.md`.
 
@@ -122,9 +111,11 @@ Turn any GTM ask into a scoped, governed engagement and run it end to end, as co
 4. Apply the WIP limit (at most 3 active workstreams, default) and the client-hours budget; mark the critical path.
 5. Write the approval plan: expected contact, publish and spend actions per sprint, batched into one request per sprint.
 6. Have `analytics-roi` set up the KPI scorecard (`gtm-templates/references/kpi-scorecard.md`) for the charter's metrics in `70_measurement/`.
-7. Write the workplan (`gtm-templates/references/workplan.md`). `[APPROVAL]` of the workplan; record its scope in `00_engagement/approvals.md`.
-**Artifact:** `40_strategy/engagement-lifecycle__workplan.md`
-**Gate EG3:** every workstream has skills, an owner role, dated 10/30/60/90 milestones, exit and kill criteria; the approval plan exists; the approver approved the workplan.
+7. Write the workplan (`gtm-templates/references/workplan.md`).
+8. Full engagements: write the integrated GTM plan (`references/phases.md` §4.2). Inputs in full: `gtm-strategy` P9 and the `gtm-diagnostic` roadmap. It uses the same day 10/30/60/90 scheme as the workplan.
+9. `[APPROVAL]` of the workplan (and plan); record its scope in `00_engagement/approvals.md`.
+**Artifact:** `40_strategy/engagement-lifecycle__workplan.md`, `40_strategy/engagement-lifecycle__gtm-plan.md` (full engagements)
+**Gate EG3:** every workstream has skills, an owner role, dated 10/30/60/90 milestones, exit and kill criteria; the approval plan exists; the GTM plan exists (full engagements); the approver approved the workplan.
 
 ### P5. Phase 4: execute in weekly sprints
 **Goal:** real assets built and approved actions run, with every claim backed by a log.
@@ -132,7 +123,7 @@ Turn any GTM ask into a scoped, governed engagement and run it end to end, as co
 1. Sprint planning: pull backlog within the WIP limit; write the sprint goal (`references/cadence-and-governance.md` §3).
 2. Build through each skill's EXECUTE procedures. For multi-role work run `multi-agent-team` (separation of duties: the writer never approves or QAs their own work).
 3. QA every external or client-facing asset with `qa-red-team` before the approver sees it.
-4. `[APPROVAL]` one consolidated request: exact lists, exact text, exact schedule, exact spend (`gtm-os/references/protocols/autonomy-and-approvals.md`). Paid or premium features need a second, separate confirmation (`gtm-os/references/protocols/platform-safety.md`).
+4. `[APPROVAL]` one consolidated request: exact lists, exact text, exact schedule, exact spend, as package `50_assets/<skill>__approval-package-AP-<nnn>.md` (`gtm-os/references/protocols/autonomy-and-approvals.md`; expiry per §4 there). Never propose a paid or premium feature; if the user asks for one unprompted, ask a separate single-question confirmation (`gtm-os/references/protocols/platform-safety.md`).
 5. Execute only approved items, one at a time; verify each on screen or in the system; stop on any limit, warning, CAPTCHA, login wall or unexpected dialog.
 6. `[LOG]` every action append-only in `60_execution/*.jsonl` (outreach: `gtm-os/references/schemas/outreach-log.schema.json`); update `00_engagement/status.md` with protocol status words.
 7. Sprint review (`references/cadence-and-governance.md` §3). On failure, follow `gtm-os/references/protocols/failure-recovery.md`; continue other authorized work.
@@ -195,6 +186,8 @@ Turn any GTM ask into a scoped, governed engagement and run it end to end, as co
 | Options and recommendation | `40_strategy/engagement-lifecycle__options-and-recommendation.md` | `gtm-templates/references/decision-memo.md` | — |
 | Business case and model | `40_strategy/engagement-lifecycle__business-case.md`, `40_strategy/engagement-lifecycle__business-case-model.py` (or `.csv`) | `references/phases.md` §3.4 | `gtm-os/references/schemas/assumption.schema.json` (inputs) |
 | Workplan | `40_strategy/engagement-lifecycle__workplan.md` | `gtm-templates/references/workplan.md` | — |
+| Integrated GTM plan (full engagements) | `40_strategy/engagement-lifecycle__gtm-plan.md` | `references/phases.md` §4.2 | — |
+| Question queue | `00_engagement/question-queue.md` | `gtm-os/assets/workspace/00_engagement/question-queue.md` | — |
 | KPI scorecard (via `analytics-roi`) | `70_measurement/` | `gtm-templates/references/kpi-scorecard.md` | `gtm-os/references/schemas/kpi.schema.json` |
 | Sprint reviews | `70_measurement/engagement-lifecycle__sprint-<nn>.md` | `references/cadence-and-governance.md` §3 | — |
 | Steerco updates | `70_measurement/engagement-lifecycle__steerco-<YYYY-MM-DD>.md` | `gtm-templates/references/steerco-update.md` | — |
@@ -205,13 +198,13 @@ Turn any GTM ask into a scoped, governed engagement and run it end to end, as co
 ## Quality gate
 Pass rule: every item true. Any false: revise before delivery.
 - [ ] Prior context was recovered; no question asked for something the data room, profile or public sources hold.
-- [ ] Exactly one question round per phase, numbered, with recommended answers.
+- [ ] Exactly one question round per gate, drawn from the question queue, numbered, with recommended answers on scope and authorization questions and "not sure" on fact questions; later rounds only for new information.
 - [ ] The charter has one primary metric with baseline (or "measure in week 1"), target and date; one named approver.
 - [ ] 3–7 hypotheses, each falsifiable with a threshold set before the data; verdicts cite evidence.
 - [ ] At least 2 distinct options plus the status quo, scored with reasons and a sensitivity test.
 - [ ] Business case inputs are client data, sourced (with year and `(re-verify before use)`) or labeled assumptions; the model file is saved; titled "model, not a forecast".
 - [ ] Workplan: 3–5 workstreams, each with skills, owner role, 10/30/60/90 milestones, exit and kill criteria.
-- [ ] No external action without a recorded approval of the exact item; paid features only after a second confirmation.
+- [ ] No external action without a recorded approval of the exact item; no paid feature proposed by an agent.
 - [ ] Every status claim matches a log line or artifact; protocol status words only.
 - [ ] Client-facing writing passes `references/answer-first-writing.md` §10.
 
@@ -220,7 +213,7 @@ Follow `gtm-os/references/protocols/autonomy-and-approvals.md`. `[APPROVAL]` is 
 - Starting EXECUTE work: the workplan (EG3).
 - Each contact (messages, connection requests, emails, calls, calendar invites to people outside the client team): the exact list and exact text.
 - Each publish (posts, website changes, announcements): the exact text and schedule.
-- Each spend, purchase, subscription or paid feature; paid or premium platform features need the explicit instruction and a second, separate confirmation.
+- Each spend, purchase or subscription. Agents never propose paid or premium platform features; on an unprompted user request, a separate single-question confirmation is needed.
 - Connecting to client systems or processing personal data from them.
 - Writes to shared records (CRM, shared sheets, live calendars) and any deletion.
 - Scope, budget, horizon or metric changes (change control).
@@ -233,7 +226,7 @@ An approval covers only its listed items, in this engagement, until its recorded
 |---|---|---|
 | Generic GTM advice instead of a scoped plan | Skipped P1 classification and the diagnostic | Run P1; quick-scan; route to skills. |
 | Full lifecycle for a one-deliverable ask | No proportionality check | Apply `references/workstream-routing.md` §1; run it as a point task. |
-| Several question rounds | Questions not batched; facts not looked up first | One round per phase; find facts yourself. |
+| Several question rounds | Questions not queued; facts not looked up first | Append to the question queue; one round per gate; find facts yourself. |
 | Invented market sizes, benchmarks or results | Filling gaps from memory | Remove; use client data, sourced figures with year and `(re-verify before use)`, or labeled assumptions. |
 | Hypotheses that cannot fail | No falsifier or threshold | Rewrite with `references/issue-tree-and-hypotheses.md` §5; set thresholds first. |
 | Option overload (6+ options) or options that are tactic lists | No distinctness test | Cap at 4; options must differ in who, what or how. |

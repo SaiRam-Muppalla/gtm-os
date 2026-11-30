@@ -32,16 +32,17 @@ Record each item with its observed value, how it was observed, and the date. Nev
 6. **Exclusions in force.** Copy the profile's exclusion categories and the contacted-before set into the record.
 7. **Approver and approval scope.** Name, and what the existing approval covers (never carry across engagements).
 8. **Session health.** Signed in, no checkpoint, CAPTCHA, authwall or warning banner. If any appears: stop and report.
+**No browser session.** If no signed-in browser session exists, record items 1 to 3, 5 and 8 as `unknown (not observed)`. G0 is then `blocked for execution only`: drafting (G1 to G4) continues on defaults (free tier, 200-character note limit, daily cap 20) and every row that depends on an unverifiable item is labelled Inferred. G0 must be re-run with a live session and pass before G5 execution planning is final and before any G6 send (P7/G5 in `linkedin-prospecting`).
 Gate decision: pass if items 1 to 8 are recorded and no Premium prompt was accepted. If a Premium label blocks the planned approach, pass with a plan variant (for example invites without notes only with Approver consent) or hold, and queue the separate premium question for G5 (default no).
 For LinkedIn the mechanics are in `linkedin-prospecting` P1. Other channels (email, WhatsApp, scheduler) use the same eight items with the channel's own limits.
 
 ## G5 consolidated approval: contents of the one ask
 1. Recommendation first: what you propose to do and the expected result.
-2. The exact list or items table: who or what, organisation, role, tier, segment, variant, exact text with character count, evidence pointer, order.
+2. The exact list or items table (item ID | rendered text | chars | SHA-256, plus who or what, organisation, role, tier, segment, variant, evidence pointer, order). Save as `50_assets/multi-agent-team__approval-package-AP-<nnn>.md`; expiry per `gtm-os/references/protocols/autonomy-and-approvals.md` §4.
 3. Borderline people and why; segment or rule conflicts with the options and a recommended ruling; reserves.
 4. Pace, daily cap, pause, stop conditions, what you will do on a limit or error.
-5. The **separate premium question** (only when G0 found a Premium label or a paid feature was requested): "Use <feature>? It may cost money or carry a Premium label. Default: no." Answered on its own line, never bundled into the approval of the list.
-6. A recommended answer to each question so one reply can accept all.
+5. The **separate premium question** (only when the user asked for a paid feature unprompted; agents never offer one; a bundled "yes" never counts): "Use <feature>? It may cost money or carry a Premium label. Default: no." Answered on its own line, never bundled into the approval of the list.
+6. A recommended answer to each scope or authorization question so one reply can accept all (diagnostic fact questions get "Recommended: not sure"). One round per gate; questions come from `00_engagement/question-queue.md`.
 The approval covers only what is listed. Record it in `approvals.md`. Any later text change, addition or new channel needs a fresh yes.
 
 ## G6 execution rules
@@ -57,6 +58,6 @@ The approval covers only what is listed. Record it in `approvals.md`. Any later 
 | G1 | MI with the gap list | do not start G2 on a thin universe; fix or log the shortfall |
 | G2 | PRO, widen method only after account-based pass is exhausted | record yield per method |
 | G3 | PRO for more rows, or STR to revisit the scorecard | never lower thresholds to hit a count without logging |
-| G4 | the drafting agent with the fix list (round 1 and 2) | after round 2 the Manager rules |
+| G4 | the drafting agent with the fix list (round 1 and 2) | after round 2 the Manager drops, uses a fresh writer from round 1, or escalates (handoff-contract §7.4) |
 | G5 | Manager revises the package | a "no" on an item removes it; do not re-ask the same item |
 | G6 | stop; failure recovery protocol | no retry loops on platform limits |

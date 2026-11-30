@@ -14,7 +14,7 @@ Load at P10. All messages are approved before sending and go out one at a time. 
 - Use only supplied facts. Mark any claim without a source as a placeholder and ask.
 
 ## 3. Second touch (only if no reply)
-- 7-10 days after the first message; at most one. Add new value (a relevant post, an event, a short insight) rather than "just following up". Then stop; keep them in the tracker as `no reply`.
+- 7-10 days after the first message; at most one. Add new value (a relevant post, an event, a short insight) rather than "just following up". Then stop; record `outcome: none` in the log and keep them in the tracker.
 
 ## 4. If they reply
 - Hand the thread to `sales-execution` with the evidence file and the conversation. A human decides when to propose a call. Record `replied`, `meeting`, `opportunity` stages in the tracker.

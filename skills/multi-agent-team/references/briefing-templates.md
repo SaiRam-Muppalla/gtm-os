@@ -102,7 +102,7 @@ Write <path>-v<n+1> and append one line per fix to <revision-log path>. Return t
 ```
 **Round 2 failure ruling (decisions.md entry)**
 ```
-<date> | item <id> | QA rounds 2 | remaining defects: <...> | ruling: accept / drop / rewrite by Manager | reason: <...>
+<date> | item <id> | QA rounds 2 | remaining defects: <...> | ruling: drop / fresh writer from round 1 / escalate in the ask | reason: <...>
 ```
 
 ## 4. Conflict log entry (decisions.md)
@@ -122,7 +122,7 @@ Next: <next lane and owner>
 ```
 
 ## 6. G5 approval package
-Save as `60_execution/multi-agent-team__approval-package.md`. Send the client one consolidated message built from it.
+Save as `50_assets/multi-agent-team__approval-package-AP-<nnn>.md`. Send the client one consolidated message built from it.
 ```
 # Approval request: <engagement-slug>   (date)
 
@@ -130,8 +130,8 @@ Recommendation: <what to do, expected result, cost: none | specify>
 Scope if you say yes: <n items, channel, pace, daily cap, start and end>
 
 ## Items (exact text)
-| # | Person or item | Organisation | Role | Tier | Segment | Variant | Exact text (chars) | Evidence | Order |
-|---|---|---|---|---|---|---|---|---|---|
+| Item ID | Person or item | Organisation | Role | Tier | Segment | Variant | Rendered text | Chars | SHA-256 | Evidence | Order |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 
 ## Decisions needed (recommended answer in bold; reply "yes" to accept all)
 1. Borderline: <person>, <why>. Recommended: **<include | exclude>**.

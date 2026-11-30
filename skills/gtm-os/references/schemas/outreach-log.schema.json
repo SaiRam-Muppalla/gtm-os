@@ -293,10 +293,11 @@
         "platform_native_connection",
         "inbound_request",
         "warm_introduction",
+        "not_applicable",
         "none",
         "unknown"
       ],
-      "description": "Basis for contacting this person on this channel. unknown or none means hold. See outbound-sequences/references/compliance.md."
+      "description": "Basis for contacting this person on this channel. not_applicable is for the owner's own posts (no recipient). unknown or none means hold. See outbound-sequences/references/compliance.md."
     }
   },
   "allOf": [

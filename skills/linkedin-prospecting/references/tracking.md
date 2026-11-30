@@ -11,7 +11,7 @@ Join key: `slug`. Tables (fields follow the repo schemas: `prospect`, `message`,
 ## 2. Metrics (definitions and formulas)
 | Metric | Formula | Cadence |
 |---|---|---|
-| Sent | count of `verified` sends | daily |
+| Verified sends | count of log lines with status `verified` | daily |
 | Acceptance rate at day d | accepted within d days / sent at least d days ago, for d = 3, 7, 14 | per check |
 | Reply rate | first replies / accepted | weekly |
 | Meeting rate | meetings booked / accepted | weekly |

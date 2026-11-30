@@ -94,9 +94,9 @@ Types: Risk (might happen), Assumption (believed but unproven; mirror in `00_eng
 
 ## 8. Approvals governance
 1. One consolidated approval request per sprint (default), listing exact items: the list of people or accounts, the exact text, the exact schedule, the exact spend. Urgent single requests are allowed only for time-critical items, and say why.
-2. Record every approval in `00_engagement/approvals.md`: request id, scope (what exactly is approved), approver role, date, expiry (default: end of the current sprint).
+2. Record every approval in `00_engagement/approvals.md`: request id, scope (what exactly is approved), approver role, date, expiry (default 14 days, stated once in `gtm-os/references/protocols/autonomy-and-approvals.md` §4; a shorter window may be set per request). Package path: `50_assets/<skill>__approval-package-AP-<nnn>.md` with the per-item table (item ID, rendered text, chars, SHA-256).
 3. An approval covers only its listed items, in this engagement. Never carry it to new items, new text, a new sprint or another client.
-4. Paid or premium features need the explicit instruction and then a second, separate confirmation (`gtm-os/references/protocols/platform-safety.md`).
+4. Agents never propose paid or premium features. On an unprompted user request, ask a separate single-question confirmation; a bundled yes never counts (`gtm-os/references/protocols/platform-safety.md`).
 5. Rejected or edited items: log the correction with its scope; promote it to a standing rule on the second occurrence (`gtm-os/references/protocols/learning-loop.md`).
 
 ## 9. Change control

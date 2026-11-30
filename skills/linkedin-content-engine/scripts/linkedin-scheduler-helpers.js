@@ -23,10 +23,17 @@
  *                                   Results (ok/error per job) are returned and stored in LI.results.
  *   LI.extractScheduled()           Opens the 'Scheduled (n)' tab and returns [{ when, chars, links, sig, body }] for every scheduled post.
  *                                   sig = first 16 hex chars of SHA-256 over the body with all whitespace removed.
+ *   LI.compare(approvedText, extractedBody, urlMap)
+ *                                   Pure helper (sync-safe, no page access besides crypto for `sig`; returns a Promise). Replaces every
+ *                                   https://lnkd.in/... link in extractedBody with the approved URL from urlMap (an object { lnkdUrl: approvedUrl }
+ *                                   or an array of approved URLs in order of appearance), then strips the URLs from both texts and compares them
+ *                                   whitespace-normalised. Returns { match, urlsMatch, approvedNorm, bodyNorm, sig }.
+ *                                   `match` needs the text AND the URL lists to be equal; a lnkd.in link that is not in urlMap fails `urlsMatch`.
  *   LI.sha256(string)               Full SHA-256 hex.   LI.textOf(editorEl) / LI.editor()   Composer helpers.
  *
  * VERIFY AFTER SCHEDULING (hash check)
- *   For each approved post compute sig = (await LI.sha256(approvedText.replace(/\s+/g,''))).slice(0,16)
+ *   Preferred: LI.compare(approvedText, row.body, urlMap) for each post (see above).
+ *   Legacy check: for each approved post compute sig = (await LI.sha256(approvedText.replace(/\s+/g,''))).slice(0,16)
  *   and compare with the extracted row for the same time. Differences in `links` are expected only where LinkedIn rewrote
  *   URLs to https://lnkd.in/... ; compare the rest. Any mismatch: stop, report, fix by hand with approval.
  *
@@ -195,7 +202,30 @@ window.LI = (() => {
     return out;
   }
 
-  return { fill, clock, setWhen, dropCard, schedule, queue, extractScheduled, sha256, textOf, editor };
+  // 8. Compare approved text with an extracted body, with lnkd.in short links mapped back to the approved URLs.
+  async function compare(approvedText, extractedBody, urlMap) {
+    const lnkd = /https:\/\/lnkd\.in\/[A-Za-z0-9_\-]+/g;
+    const anyUrl = /https?:\/\/[^\s<>"')\]]+/g;
+    const trimUrl = u => u.replace(/[.,;:!?]+$/, '');
+    const ws = t => t.replace(/\s+/g, ' ').trim();
+    let mapped = 0, unmapped = 0;
+    const body = String(extractedBody).replace(lnkd, m => {
+      let a;
+      if (Array.isArray(urlMap)) a = urlMap[mapped];
+      else if (urlMap && Object.prototype.hasOwnProperty.call(urlMap, m)) a = urlMap[m];
+      mapped++;
+      if (!a) { unmapped++; return m; }
+      return a;
+    });
+    const aUrls = (String(approvedText).match(anyUrl) || []).map(trimUrl);
+    const bUrls = (body.match(anyUrl) || []).map(trimUrl);
+    const aNorm = ws(String(approvedText).replace(anyUrl, ' '));
+    const bNorm = ws(body.replace(anyUrl, ' '));
+    const urlsMatch = unmapped === 0 && aUrls.length === bUrls.length && aUrls.every((u, i) => u === bUrls[i]);
+    return { match: aNorm === bNorm && urlsMatch, urlsMatch, approvedNorm: aNorm, bodyNorm: bNorm, sig: (await sha256(String(extractedBody).replace(/\s+/g, ''))).slice(0, 16) };
+  }
+
+  return { fill, clock, setWhen, dropCard, schedule, queue, extractScheduled, sha256, textOf, editor, compare };
 })();
 
 // Example:

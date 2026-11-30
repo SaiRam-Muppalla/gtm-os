@@ -1,6 +1,6 @@
 # Heatmap, binding constraints and prioritization
 
-Load after all department scores exist (`30_analysis/gtm-diagnostic__scores.json`). This file turns scores into a 10-department heatmap, picks the 1–3 binding constraints, ranks findings and builds the 30/60/90 roadmap.
+Load after all department scores exist (`30_analysis/gtm-diagnostic__scores.json`). This file turns scores into a 10-department heatmap, picks the 1–3 binding constraints, ranks findings and builds the 10/30/60/90 roadmap.
 
 ## 1. The revenue path
 
@@ -105,21 +105,22 @@ Keep any extra fields the department `<dept>/references/audit.md` findings forma
 - State the evidence, not the virtue: "No MQL definition shared with sales (E3: CRM has no lifecycle field)", not "lead management is immature".
 - No generic advice. Every action names a skill and a procedure in this repo, an owner role and an output.
 
-## 7. 30/60/90 roadmap construction
+## 7. 10/30/60/90 roadmap construction
 
 Rules:
 1. Maximum 3 concurrent workstreams (default). Sequence the rest.
-2. Days 1–30: constraint #1's first fix (the smallest change that moves its weakest dimension one level); instrumentation for the objective's lead metric; evidence collection for any Low-confidence constraint; quick wins only if Effort S and they do not compete for the same owner.
-3. Days 31–60: embed #1 (owner, cadence, template in use); start #2 and #3; first measured read of the lead metric.
-4. Days 61–90: re-score the constraint departments (P9 in `gtm-diagnostic`); scale, iterate or kill each workstream against its success measure; set the next quarter's constraints.
-5. Every item names the skill and procedure, the owner role, the output path and a success measure with a date.
+2. Days 1–10 (day 10, first proof): one real asset shipped or one real signal read on constraint #1 (the instrumentation for the objective's lead metric is the usual first proof). Days 11–30 (day 30, foundation): constraint #1's first fix (the smallest change that moves its weakest dimension one level); instrumentation for the objective's lead metric; evidence collection for any Low-confidence constraint; quick wins only if Effort S and they do not compete for the same owner.
+3. Days 31–60 (day 60, engine running): embed #1 (owner, cadence, template in use); start #2 and #3; first measured read of the lead metric.
+4. Days 61–90 (day 90, results): re-score the constraint departments (P9 in `gtm-diagnostic`); scale, iterate or kill each workstream against its success measure; set the next quarter's constraints.
+5. One scheme only: day 10/30/60/90, the same as the workplan and the integrated GTM plan (`engagement-lifecycle/references/phases.md` §4.1). In full engagements this roadmap is an input to `40_strategy/engagement-lifecycle__gtm-plan.md`.
+6. Every item names the skill and procedure, the owner role, the output path and a success measure with a date.
 
 Skeleton (`40_strategy/gtm-diagnostic__findings-and-roadmap.md`, roadmap section):
 
 ```
-## 30/60/90 roadmap
+## 10/30/60/90 roadmap
 | Window | Action | Finding | Skill / procedure | Owner (agent + client) | Output path | Success measure (by date) | Gate |
-| Days 1–30 | ... | F-01 | customer-research (ICP validation) | customer-insights-analyst + Head of Sales | 40_strategy/... | ICP checked against <n> won and <n> lost accounts by <date> | ICP dimension re-scored ≥ 2 |
+| Days 1–10 / 11–30 | ... | F-01 | customer-research (ICP validation) | customer-insights-analyst + Head of Sales | 40_strategy/... | ICP checked against <n> won and <n> lost accounts by <date> | ICP dimension re-scored ≥ 2 |
 | Days 31–60 | ... |
 | Days 61–90 | Re-score constraint departments | all | gtm-diagnostic P9 | engagement lead | 30_analysis/gtm-diagnostic__rescore-<date>.md | Constraint D ≥ target − 0.5 | Steerco decision: scale / iterate / kill |
 ```
@@ -131,7 +132,7 @@ Structure `40_strategy/gtm-diagnostic__findings-and-roadmap.md` as:
 2. Heatmap (compact) plus GTM index and revenue-path floor.
 3. The 1–3 binding constraints with their so-what.
 4. Top findings (at most 12), High first.
-5. 30/60/90 roadmap.
+5. 10/30/60/90 roadmap.
 6. Claims to verify and the data request.
 7. Method note: scale, evidence caps, weights used, scorer and inter-rater result, "assessed from evidence supplied, not an independent certification".
 

@@ -30,6 +30,7 @@ Mission: turn an ICP into a short, evidence-backed list of accounts and people w
 | Offer and value proposition | Yes | profile | [ASK]; do not research accounts without knowing what is being sold |
 | Geography, size and exclusion rules | Yes | ask | Default: client home region plus stated target regions; list assumptions |
 | Existing customers, past outreach, do-not-contact list | Yes | connector:crm or ask | Treat as empty but flag "dedupe incomplete" on every output |
+| Client-supplied account or prospect list | No | ask, `10_context/inputs/` | If supplied, record data-room path and date received as source type `client_supplied`, skip P3 and start at P4 |
 | Target list size and time box | No | ask | Default: 50 qualified accounts (default), time box 5 working days |
 | Compliance constraints (government affiliation, regulated sectors) | Yes | profile | Default hard disqualifier: government-affiliated people and entities unless the client states otherwise |
 | Tool access (web, CRM, browser, enrichment tools) | No | ask | Public web only; no paid tools without approval |
@@ -67,14 +68,14 @@ Mission: turn an ICP into a short, evidence-backed list of accounts and people w
 3. Stop discovery when raw count reaches the target, or three consecutive query rounds add under 10 percent new accounts (default), or a rate limit or login wall appears (report; never bypass).
 4. Parallelise by segment with [SUBAGENT:prospector]; serialise anything that writes to a shared CRM.
 **Artifact:** `20_research/account-research-prospecting__accounts-raw.json`
-**Gate:** Every record has a URL-backed signal with a date; no record lacks a source.
+**Gate:** Every record has a source: a URL-backed dated signal, or source type `client_supplied` (data-room path plus date received), which counts as evidence. A record with `signal: none found` is allowed; cap its tier at B. Skipped when the client supplied the list (start at P4).
 
 ### P4. Qualify, score, filter
 **Goal:** Reduce the raw list to qualified accounts with a tier.
 **Steps**
 1. Apply negative filters first (see `references/list-building.md` section Negative filters). Record the rule that removed each account.
 2. Score ICP fit with `gtm-frameworks/references/icp-fit-scoring.md` and intent with `gtm-frameworks/references/intent-signal-scoring.md`. Combine into the priority matrix. Show the score components, not just the total.
-3. Assign tiers: Tier 1 (deep research, human-reviewed plan), Tier 2 (medium), Tier 3 (light, automated sequence candidates). Default sizing: Tier 1 up to 10 percent of the list, Tier 2 up to 30 percent, remainder Tier 3 or hold.
+3. Assign tiers by score threshold: A (deep research, human-reviewed plan), B (medium), C (light, automated sequence candidates), hold (below the floor), unscored (not yet scored). Percentages are effort caps only: A up to 10 percent of the list, B up to 30 percent (defaults); never force a tier to hit a share.
 4. Send the scored list to [SUBAGENT:qualification-analyst] for an independent re-score of a 20 percent random sample (default). Disagreement on tier above 15 percent of the sample means re-calibrate weights and re-run.
 **Artifact:** `30_analysis/account-research-prospecting__accounts-scored.json`
 **Gate:** Every kept account has fit score, intent score, tier, reason; every removed account has a removal rule; sample re-score agreement met.
@@ -82,23 +83,23 @@ Mission: turn an ICP into a short, evidence-backed list of accounts and people w
 ### P5. Map the buying committee
 **Goal:** Identify the people and roles that decide, influence, block and use.
 **Steps**
-1. For Tier 1 and Tier 2 accounts apply `gtm-frameworks/references/buying-committee-mapping.md`. Find named people from public sources only (company site, filings, conference programs, press, public profiles).
+1. For Tier A and B accounts apply `gtm-frameworks/references/buying-committee-mapping.md`. Find named people from public sources only (company site, filings, conference programs, press, public profiles).
 2. For each person record: name, role, function, role in the deal (economic buyer, champion candidate, technical evaluator, user, blocker, legal/procurement), evidence URL, recency, confidence.
-3. Minimum coverage (default): Tier 1 at least 4 roles across 3 functions; Tier 2 at least 2 roles; Tier 3 one role.
+3. Minimum coverage (default): Tier A at least 4 roles across 3 functions; Tier B at least 2 roles; Tier C one role.
 4. Run `references/dedupe-and-hygiene.md` on people records. Emit records conforming to `gtm-os/references/schemas/prospect.schema.json`.
 **Artifact:** `30_analysis/account-research-prospecting__prospects.json`, `30_analysis/account-research-prospecting__buying-committees.md`
-**Gate:** Each Tier 1 account has a hypothesised economic buyer and champion with evidence; no person record lacks a source; compliance filters applied.
+**Gate:** Each Tier A account has a hypothesised economic buyer and champion with evidence; no person record lacks a source; compliance filters applied.
 
 ### P6. Research briefs by tier
 **Goal:** Give the outreach and sales skills exactly the context they need.
 **Steps**
-1. Tier 1 brief (about 1 page, deep): company situation, signal and why now, strategy and priorities from primary sources (annual report, investor material, leadership statements), tech stack evidence, competitors and incumbents, committee map, hypothesised pains with evidence, value hypothesis, risks and unknowns, 3 personalisation hooks (each with source), recommended first action and owner.
-2. Tier 2 brief (about half page): signal, why now, 2 pains, committee (2 roles), 2 hooks, recommended sequence.
-3. Tier 3 brief (3 to 5 lines): signal, role, one hook field, sequence template id.
+1. Tier A brief (about 1 page, deep): company situation, signal and why now, strategy and priorities from primary sources (annual report, investor material, leadership statements), tech stack evidence, competitors and incumbents, committee map, hypothesised pains with evidence, value hypothesis, risks and unknowns, 3 personalisation hooks (each with source), recommended first action and owner.
+2. Tier B brief (about half page): signal, why now, 2 pains, committee (2 roles), 2 hooks, recommended sequence.
+3. Tier C brief (3 to 5 lines): signal, role, one hook field, sequence template id.
 4. Tag every claim Proven, Inferred or Unknown (`gtm-os/references/protocols/evidence-and-claims.md`). Unknowns become discovery questions for `sales-execution`.
-5. [SUBAGENT:qa-red-team] spot-checks 3 Tier 1 briefs: every hook must trace to a fetched source.
+5. [SUBAGENT:qa-red-team] spot-checks 3 Tier A briefs: every hook must trace to a fetched source.
 **Artifact:** `20_research/account-research-prospecting__briefs/<account-slug>.md`
-**Gate:** Tier 1 briefs have at least 3 sourced hooks and an explicit Unknowns list; spot-check passes.
+**Gate:** Tier A briefs have at least 3 sourced hooks and an explicit Unknowns list; spot-check passes.
 
 ### P7. Package, log and hand off
 **Goal:** Deliver a clean list to the next skill and capture learning.
@@ -106,7 +107,7 @@ Mission: turn an ICP into a short, evidence-backed list of accounts and people w
 1. Write the final records to `30_analysis/account-research-prospecting__accounts-final.json` and `__prospects-final.json`; validate against the schemas with [CODE].
 2. Write the list summary: counts by tier, signal mix, removed-by-rule counts, assumptions, coverage gaps, data freshness date.
 3. [LOG] append to `60_execution/account-research-prospecting__activity.jsonl`: queries run, sources, counts. Status words: identified, researched, qualified. Do not mark anything contacted.
-4. Hand off to `outbound-sequences` (list plus briefs) and `sales-execution` (Tier 1 account plans).
+4. Hand off to `outbound-sequences` (list plus briefs) and `sales-execution` (Tier A account plans).
 **Artifact:** `30_analysis/account-research-prospecting__list-summary.md`
 **Gate:** Schema validation passes; list summary states what is not done; freshness date set; list is within the approved scope.
 
@@ -117,6 +118,7 @@ Mission: turn an ICP into a short, evidence-backed list of accounts and people w
 | Signal plan | `40_strategy/account-research-prospecting__signal-plan.md` | none | none |
 | Raw accounts | `20_research/account-research-prospecting__accounts-raw.json` | none | `gtm-os/references/schemas/account.schema.json` |
 | Scored accounts | `30_analysis/account-research-prospecting__accounts-scored.json` | none | `account.schema.json` |
+| Final accounts | `30_analysis/account-research-prospecting__accounts-final.json` | none | `account.schema.json` |
 | Prospects | `30_analysis/account-research-prospecting__prospects-final.json` | none | `gtm-os/references/schemas/prospect.schema.json` |
 | Buying-committee maps | `30_analysis/account-research-prospecting__buying-committees.md` | `gtm-templates/references/account-plan.md` (committee section) | none |
 | Research briefs | `20_research/account-research-prospecting__briefs/<slug>.md` | `gtm-templates/references/account-plan.md` | none |
@@ -147,7 +149,7 @@ Per `gtm-os/references/protocols/autonomy-and-approvals.md`:
 | Symptom | Likely cause | Recovery |
 |---|---|---|
 | List is large but unconvincing | Quota chasing, weak signals | Raise the signal threshold; report shortfall rather than padding |
-| Scores cluster at the top | Weights not calibrated, fit and intent blended | Re-weight; require intent evidence for Tier 1; run sample re-score |
+| Scores cluster at the top | Weights not calibrated, fit and intent blended | Re-weight; require intent evidence for Tier A; run sample re-score |
 | Hooks sound generic or wrong | Hooks drawn from model memory | Require a fetched URL and quote for every hook; delete unsourced ones |
 | Invented titles or funding figures | LLM filling gaps | Mark Unknown; only state what a fetched source says |
 | Same company under several names | Subsidiaries, rebrands, domain variants | Apply dedupe keys in `references/dedupe-and-hygiene.md`; merge to a parent record |
@@ -159,7 +161,7 @@ Per `gtm-os/references/protocols/autonomy-and-approvals.md`:
 
 ## Handoffs
 - `outbound-sequences`: `30_analysis/account-research-prospecting__accounts-final.json`, `__prospects-final.json`, briefs directory, list summary, suppression list, jurisdiction per prospect.
-- `sales-execution`: Tier 1 briefs and committee maps for account plans; Unknowns as discovery questions.
+- `sales-execution`: Tier A briefs and committee maps for account plans; Unknowns as discovery questions.
 - `linkedin-prospecting`: prioritised account list and role targets for platform search.
 - `partner-channel-gtm`: accounts whose signal indicates a partner or sub-vendor route.
 - `analytics-roi`: signal-to-meeting conversion data once outreach runs, to recalibrate weights.

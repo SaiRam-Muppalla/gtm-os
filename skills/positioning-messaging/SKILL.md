@@ -113,7 +113,7 @@ Mission: define the one defensible reason the best-fit customer should choose th
 4. For each pillar: proof points (ledger IDs), the job or trigger it answers, and the sentence a rep would say.
 5. For each persona in `customer-research__persona-cards.md`: choose the lead pillar, rewrite emphasis for their metrics and risks, and list their top 3 objections with a response and the proof that backs it. Same argument, different emphasis.
 6. Write the voice rules: tone words, banned words (hype and generic filler), required terms from the language bank.
-**Artifact:** `50_assets/positioning-messaging__messaging-architecture.md`
+**Artifact:** `40_strategy/positioning-messaging__messaging-architecture.md`
 **Gate:** pillars non-overlapping; each pillar has proof or `exception: on_hold`; each persona has a lead pillar and 3 objections; narrative consistent with positioning.
 
 ### P8. Messaging matrix and copy angles (EXECUTE: produce the matrix)
@@ -157,7 +157,7 @@ Mission: define the one defensible reason the best-fit customer should choose th
 | Capability to value map | `40_strategy/positioning-messaging__capability-value-map.md` | none | none |
 | Category options | `40_strategy/positioning-messaging__category-options.md` | none | none |
 | Positioning statement | `40_strategy/positioning-messaging__positioning-statement.md` | `gtm-templates/references/positioning.md` | none |
-| Messaging architecture | `50_assets/positioning-messaging__messaging-architecture.md` | `gtm-templates/references/messaging-architecture.md` | none |
+| Messaging architecture | `40_strategy/positioning-messaging__messaging-architecture.md` | `gtm-templates/references/messaging-architecture.md` | none |
 | Messaging matrix and copy angles | `50_assets/positioning-messaging__messaging-matrix.md`, `...__copy-angles.md` | `gtm-templates/references/messaging-architecture.md` | none |
 | Message test results | `70_measurement/positioning-messaging__message-test-results.md` | `references/message-testing.md` | none |
 | Rollout plan | `40_strategy/positioning-messaging__rollout-plan.md` | none | none |

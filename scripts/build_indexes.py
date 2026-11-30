@@ -40,7 +40,7 @@ LIBS = {
             "Use the template the producing skill names. Don't invent a new shape.",
             "Fill every field by its rule. Mark unknowns `TODO:` along with the question that resolves them, and never invent values.",
             "Keep the worked examples as illustrations only. Never copy their numbers.",
-            "Save the result in the data room as `<skill>__<template-id>.md`.",
+            "Save the result at the path the producing skill's Deliverables table names (default `<skill>__<template-id>.md` only when the skill names none).",
         ],
     },
 }

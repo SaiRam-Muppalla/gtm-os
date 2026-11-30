@@ -31,7 +31,7 @@ Rules: `observed_at` is when the agent read it; `event_date` is when it happened
 1. List the client's closed-won deals, if any. For each, note which signals preceded the win and how many days before. If no deal history exists, mark all weights `assumption` and plan an A/B of signal types in the first campaign.
 2. Keep signals that are observable at scale from public or first-party data, have a clear reason linking them to the offer, and can be dated.
 3. Prefer signals that name a buyer or a deadline (tender, new leader, hiring) over soft signals (engagement, events).
-4. Require at least one strong signal (strength 4 or above) for Tier 1. Soft signals alone cap an account at Tier 3.
+4. Require at least one strong signal (strength 4 or above) for Tier A. Soft signals alone cap an account at Tier C; `signal: none found` caps at Tier B.
 5. Combine: an account with two independent signals within 90 days outranks one with a single stronger signal (default rule, tune with data).
 
 ## Signal decay

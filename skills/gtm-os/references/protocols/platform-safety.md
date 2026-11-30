@@ -3,7 +3,7 @@
 Rules for acting on third-party platforms and for contacting people: no paid features by default, no bypassing controls, terms-respecting automation, channel limits and compliance pointers. Version 1.0.0. Platform facts here change often; each one carries its source and must be re-verified before you rely on it.
 
 ## 1. Defaults
-1. Free features only. Paid or premium features need the double confirmation in `autonomy-and-approvals.md` §6.
+1. Free features only. Agents never propose or offer a paid or premium feature. If the user asks for one unprompted, a separate single-question confirmation follows (`autonomy-and-approvals.md` §6); a bundled yes never counts.
 2. Anything with a Premium label, upsell or payment prompt counts as premium, including features that look free. On Premium accounts a platform may badge ordinary features as Premium; treat a badged feature as premium and get the second confirmation.
 3. Act only on the client's own accounts and sessions, granted for this engagement. Never create accounts, switch accounts or use another person's session.
 4. Human pace, low volume, serialized: one action at a time, verified before the next.
@@ -33,9 +33,9 @@ Stop, record the exact message and time, and report. Do not retry in a loop, swi
 | Connection-note length | Plan for 200 characters; some Premium accounts allow 300 | Vendor help center (lemlist, 2026; re-verify before use); founder field notes |
 | Free personalized-note quota | Free accounts may be capped on personalized notes per month; one vendor reports 5 to 10 (Dripify help center, 2026; re-verify before use). Check the real state at G0 | Vendor |
 | Pending-invite backlog | Keep it small; a large backlog plus another sending session raises weekly-limit risk. Withdrawing stale invites (older than 21 days, default) needs approval | Founder field notes; vendor guidance suggests withdrawing after 7 to 14 days and keeping pending under 25% of 60-day sends (lemlist help center, 2026; re-verify before use) |
-| InMail, Sales Navigator, Boost, promoted posts, paid job posts, ads | Never without the double confirmation | Founder rule |
+| InMail, Sales Navigator, Boost, promoted posts, paid job posts, ads | Never proposed. Only on an unprompted user request plus a separate single-question confirmation | Founder rule |
 
-G0 channel check (record in `state.json` `channel_constraints`):
+G0 channel check (record in `state.json` `channel_constraints`). With no signed-in browser session, record each item `unknown (not observed)`: G0 blocks execution only; drafting continues on defaults (free tier, 200 characters) with unverifiable rows labelled Inferred; G0 plus re-verification must pass before any send.
 1. Account tier (free or premium) as shown on the account.
 2. Open one invite dialog on a non-target (or lowest-priority) profile, read the note counter and any Premium label, then press Cancel. Never press any send control during the check.
 3. Pending-invite count (from the sent-invitations page) and the oldest pending age.

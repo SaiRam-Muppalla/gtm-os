@@ -59,53 +59,80 @@ Red triggers a mandatory decision in that review: fix with a dated test, realloc
 Detail for each channel lives in the owning skills; this table sets sequencing and stop criteria only.
 
 ## PB4. Budget model script
-Run with `[CODE]` (`python3 -I budget_model.py input.json > budget-model.json`). Input fields are in the docstring. It allocates floors first, then proportional to priority × expected_return with a per-line cap, forecasts low, base and high outcomes per line from cost-per-outcome ranges, rebuilds the plan for the scenario budgets, and exits non-zero if the totals do not reconcile. Never hand-edit totals; change inputs and re-run. Save the script to `60_execution/gtm-strategy__budget_model.py` for reproducibility.
+Run with `[CODE]` (`python3 -I budget_model.py input.json > budget-model.json`). Input fields are in the docstring. It validates inputs (every cost per outcome must be > 0), allocates floors first, then proportional to priority × expected_return with a per-line cap (`max_share`, default `max_line_share`; overflow is re-weighted only among lines still under their cap, and what no line can take goes to contingency), forecasts low, base and high outcomes per line from cost-per-outcome ranges, rebuilds the plan for the scenario budgets, and exits non-zero if the totals do not reconcile. Never hand-edit totals; change inputs and re-run. Save the script to `60_execution/gtm-strategy__budget_model.py` for reproducibility.
 ```python
 #!/usr/bin/env python3
-"""Budget model: fixed -> discretionary -> contingency -> weighted allocation -> range forecast -> scenarios.
-Usage: python3 budget_model.py input.json > budget-model.json
+"""Budget model: fixed -> discretionary -> contingency -> capped weighted allocation -> range forecast -> scenarios.
+Usage: python3 -I budget_model.py input.json > budget-model.json
 Input JSON: {"currency":"INR","period":"Q1","total":1000000,"fixed":[{"name":"Tools","amount":100000}],
  "contingency_rate":0.10,"max_line_share":0.40,
- "lines":[{"name":"x","horizon":"H1","priority":1-5,"expected_return":1-5,"floor":0,
+ "lines":[{"name":"x","horizon":"H1","priority":1-5,"expected_return":1-5,"floor":0,"max_share":0.35,
            "cost_per_outcome_low":a,"cost_per_outcome_high":b,"outcome":"qualified leads","evidence":"historical|assumption"}],
- "scenario_budget_deltas":[-0.2,0.2]}"""
+ "scenario_budget_deltas":[-0.2,0.2]}
+max_share (per line, optional) is a fraction of the allocatable pool and overrides max_line_share (default 0.40) for that line.
+Allocation: floors first; the rest in proportion to priority x expected_return; a line that would pass its cap is fixed at the cap and
+its overflow is re-weighted only among the lines still under their cap; whatever no line can take goes to contingency.
+Validation (exit non-zero): costs must be > 0 and low <= high; priority and expected_return > 0; shares in (0,1]; floor <= cap."""
 import json, sys
 
-def alloc(pool, lines, cap):
-    """Floors first, then proportional to priority*expected_return, capped; integer units, exact sum."""
+def die(msg):
+    raise SystemExit("INPUT ERROR: " + msg)
+
+def validate(cfg):
+    if not cfg.get("lines"): die("no lines")
+    if not 0 <= cfg.get("contingency_rate", 0) < 1: die("contingency_rate must be in [0,1)")
+    if cfg["total"] <= 0: die("total must be > 0")
+    if any(f["amount"] < 0 for f in cfg.get("fixed", [])): die("fixed amounts must be >= 0")
+    names = [l["name"] for l in cfg["lines"]]
+    if len(set(names)) != len(names): die("duplicate line names")
+    dm = cfg.get("max_line_share", 0.4)
+    if not 0 < dm <= 1: die("max_line_share must be in (0,1]")
+    for l in cfg["lines"]:
+        n = l["name"]
+        lo, hi = l.get("cost_per_outcome_low"), l.get("cost_per_outcome_high")
+        if not (isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and lo > 0 and hi > 0):
+            die(f"{n}: cost_per_outcome_low and cost_per_outcome_high must be numbers > 0")
+        if lo > hi: die(f"{n}: cost_per_outcome_low {lo} exceeds high {hi}")
+        if l["priority"] <= 0 or l["expected_return"] <= 0: die(f"{n}: priority and expected_return must be > 0")
+        if not 0 < l.get("max_share", dm) <= 1: die(f"{n}: max_share must be in (0,1]")
+        if l.get("floor", 0) < 0: die(f"{n}: floor must be >= 0")
+
+def alloc(pool, lines, default_cap):
+    """Floors, then capped proportional fill. Returns ({line: amount}, leftover_for_contingency). Integer units, exact sum."""
+    cap = {l["name"]: int(l.get("max_share", default_cap) * pool) for l in lines}
     out = {l["name"]: int(l.get("floor", 0)) for l in lines}
-    if sum(out.values()) > pool:
-        raise SystemExit(f"floors {sum(out.values())} exceed pool {pool}: cut floors or raise budget")
-    rest = pool - sum(out.values())
+    for n in out:
+        if out[n] > cap[n]: die(f"{n}: floor {out[n]} exceeds its cap {cap[n]} (max_share of the pool {pool})")
+    if sum(out.values()) > pool: die(f"floors {sum(out.values())} exceed pool {pool}: cut floors or raise budget")
     w = {l["name"]: l["priority"] * l["expected_return"] for l in lines}
-    open_ = set(w)
+    rest = pool - sum(out.values())
+    open_ = {n for n in out if out[n] < cap[n]}
     while rest > 0 and open_:
         tw = sum(w[n] for n in open_)
         share = {n: rest * w[n] / tw for n in open_}
-        capped = [n for n in open_ if out[n] + share[n] > cap * pool]
-        if capped:
-            for n in capped:
-                rest -= max(0, int(cap * pool) - out[n]); out[n] = max(out[n], int(cap * pool)); open_.discard(n)
+        over = [n for n in open_ if out[n] + share[n] > cap[n]]
+        if over:  # fix these at their cap; the overflow is re-weighted among the others on the next pass
+            for n in over:
+                rest -= cap[n] - out[n]; out[n] = cap[n]; open_.discard(n)
             continue
         base = {n: int(share[n]) for n in open_}
         left = rest - sum(base.values())
-        for n in sorted(open_, key=lambda n: share[n] - base[n], reverse=True)[:left]:
+        for n in sorted(open_, key=lambda n: (share[n] - base[n], w[n]), reverse=True)[:left]:
             base[n] += 1
-        for n in open_: out[n] += base[n]
-        rest = 0
-    if rest > 0:  # every line capped: surplus goes to contingency, never silently dropped
-        out["__unallocated_to_contingency__"] = rest
-    return out
+        for n in open_:
+            out[n] += min(base[n], cap[n] - out[n])
+        rest = pool - sum(out.values())
+        open_ = {n for n in open_ if out[n] < cap[n]}
+    return out, rest  # rest > 0 only when every line is at its cap
 
 def build(cfg, total):
-    fixed = sum(f["amount"] for f in cfg["fixed"])
+    fixed = sum(f["amount"] for f in cfg.get("fixed", []))
     disc = total - fixed
-    if disc <= 0: raise SystemExit("fixed costs consume the whole budget")
-    cont = round(disc * cfg["contingency_rate"])
+    if disc <= 0: die("fixed costs consume the whole budget")
+    cont = round(disc * cfg.get("contingency_rate", 0))
     pool = disc - cont
-    a = alloc(pool, cfg["lines"], cfg.get("max_line_share", 0.4))
-    extra = a.pop("__unallocated_to_contingency__", 0)
-    cont += extra
+    a, extra = alloc(pool, cfg["lines"], cfg.get("max_line_share", 0.4))
+    cont += extra  # surplus no line can absorb under its cap goes to contingency, never silently dropped
     rows = []
     for l in cfg["lines"]:
         s = a[l["name"]]
@@ -114,11 +141,13 @@ def build(cfg, total):
                      "pct_of_discretionary": round(100 * s / disc, 1), "outcome": l["outcome"],
                      "outcome_low": round(lo, 1), "outcome_base": round((lo + hi) / 2, 1), "outcome_high": round(hi, 1),
                      "evidence": l["evidence"]})
-    assert fixed + sum(r["amount"] for r in rows) + cont == total, "RECONCILIATION FAILED"
-    return {"total": total, "fixed": fixed, "discretionary": disc, "contingency": cont, "lines": rows,
-            "reconciles": True}
+    if fixed + sum(r["amount"] for r in rows) + cont != total:
+        raise SystemExit("RECONCILIATION FAILED")
+    return {"total": total, "fixed": fixed, "discretionary": disc, "contingency": cont,
+            "overflow_to_contingency": extra, "lines": rows, "reconciles": True}
 
 cfg = json.load(open(sys.argv[1]))
+validate(cfg)
 res = {"currency": cfg["currency"], "period": cfg["period"], "base": build(cfg, cfg["total"]), "scenarios": {}}
 for d in cfg.get("scenario_budget_deltas", [-0.2, 0.2]):
     res["scenarios"][f"{round(d*100):+d}pct"] = build(cfg, round(cfg["total"] * (1 + d)))

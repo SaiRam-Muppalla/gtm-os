@@ -24,7 +24,7 @@ A one-to-two-page contract between the client and the agent team: what winning m
 | Ask (verbatim) | text | The client's own words, unedited. |
 | Objective | sentence | An outcome, not an activity: metric, target, date. |
 | Key question | sentence | "What must <client> do to move <metric> from <baseline> to <target> by <date>, within <constraints>?" |
-| Primary metric | object | Definition, baseline (or "measure in week 1"), target, date, source system, owner role. Exactly one. |
+| Primary metric | object | Definition, baseline (or "measure in week 1"), target (or a scenario target labelled "scenario, assumption A-n, confirm at EG2"), date, source system, owner role. Exactly one. |
 | Leading metrics | list (2–4) | Each moves within a sprint; same fields as the primary metric. |
 | Guardrails | list (1–2) | Each with a breach threshold that pauses the related action. |
 | Scope in | list | Workstreams, segments, channels, markets in scope. |
@@ -41,9 +41,9 @@ A one-to-two-page contract between the client and the agent team: what winning m
 | Done definition | text | The observable state that closes the engagement. |
 
 ## Completion rules
-1. Fill from the profile, data room and research first. Ask only for what remains, in one numbered question round with recommended answers.
+1. Fill from the profile, data room and research first. Queue what remains in `00_engagement/question-queue.md`; the orchestrator asks it in one numbered round (at most 10) with recommended answers on scope and authorization items.
 2. Every field is either confirmed or marked `[ASSUMPTION A-<n>]`. No blank fields.
-3. Targets come from the client or are derived from the client's revenue goal with the maths shown. Never invent a target or a baseline.
+3. Targets come from the client or are derived from the client's revenue goal with the maths shown. With neither, write a low/base/high sensitivity table and label any target "scenario, assumption A-n, confirm at EG2". Never invent a target or a baseline, and never stop for a missing one.
 4. Write "measure in week 1" for any unknown baseline and add the item to the data request.
 5. Pre-authorized actions stay empty unless the approver lists them explicitly. An approved charter does not approve any individual contact, post or spend.
 6. Keep it to 2 pages. Detail belongs in the workplan.
@@ -70,7 +70,7 @@ Out: <...>
 
 ## Constraints
 Budget: <cash> · Client time: <hours/week> · Channels allowed: <...> · Forbidden: <...>
-Platform tiers: free only unless approved twice · Brand/voice: <profile section> · Compliance: <rules confirmed by client> · Data access: <systems, read-only>
+Platform tiers: free only (no paid feature is proposed by an agent) · Brand/voice: <profile section> · Compliance: <rules confirmed by client> · Data access: <systems, read-only>
 
 ## Horizon
 Start <date> · Day 10 <milestone> · Day 30 <milestone> · Day 60 <milestone> · Day 90 <milestone> · End <date>

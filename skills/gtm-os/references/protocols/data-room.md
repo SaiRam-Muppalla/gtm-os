@@ -5,13 +5,13 @@ Where every engagement artifact lives, how files are named, and how logs and sta
 ## 1. Create
 1. Slug: `<client>-<objective>-<yyyymm>`, lowercase, hyphenated (for example `quillfield-outbound-202611`).
 2. If `workspace/<slug>/` exists, recover it (read `state.json`, `decisions.md`, `approvals.md`, the logs). Never recreate it.
-3. Otherwise copy `gtm-os/assets/workspace/` to `workspace/<slug>/`. Fill `00_engagement/brief.md` and `state.json`. Snapshot the client profile to `10_context/client-profile.md`.
+3. Otherwise copy `gtm-os/assets/workspace/` to `workspace/<slug>/`, skipping files that already exist. Fill `00_engagement/brief.md` and `state.json`. The primary client profile is `10_context/client-profile.md`: check it first, never overwrite an existing file, draft it from `profiles/_template.md` or `profiles/<client>.md` if absent (no approval). Promoting it to `profiles/<client>.md` needs approval.
 
 ## 2. Layout
 | Folder | Holds | Main writer |
 |---|---|---|
-| `00_engagement/` | `brief.md`, `state.json`, `decisions.md`, `assumptions.md`, `approvals.md`, `status.md`, charters | Orchestrator |
-| `10_context/` | `client-profile.md` (snapshot), `inputs/` (client files as received, never edited) | Orchestrator |
+| `00_engagement/` | `brief.md`, `state.json`, `decisions.md`, `assumptions.md`, `approvals.md`, `status.md`, `question-queue.md`, charters | Orchestrator |
+| `10_context/` | `client-profile.md` (primary copy), `inputs/` (client files as received, never edited) | Orchestrator |
 | `20_research/` | Raw research: market maps, account universes, raw prospect lists, search logs, interview notes | Research roles |
 | `30_analysis/` | Scored lists, models, diagnostics, claim ledgers, QA evaluations | Analyst roles, `qa-red-team` |
 | `40_strategy/` | Recommendations, plans, positioning, message strategy, decision memos | Strategy roles |
@@ -22,7 +22,7 @@ Where every engagement artifact lives, how files are named, and how logs and sta
 
 ## 3. File naming
 - Artifacts: `<skill-name>__<artifact>.<md|json|jsonl|csv|pdf>`, e.g. `20_research/market-intelligence__tam-sam-som.md`.
-- Use the skill that produced the file. Variants: `__<artifact>-<qualifier>` (e.g. `__eval-messages-r2.json`, `__approval-package-AP-003.md`).
+- Use the skill that produced the file. Variants: `__<artifact>-<qualifier>` (e.g. `__eval-messages-r2.json`; approval packages are always `50_assets/<skill>__approval-package-AP-<nnn>.md`).
 - Lowercase, hyphens inside names, double underscore between skill and artifact. No spaces, no dates in names unless the artifact is periodic (`__weekly-report-2026-w48.md`).
 - QA evaluations: the path the calling skill's deliverables table names; else `30_analysis/qa-red-team__eval-<target-slug>-r<round>.json`.
 - Shared logs that several skills append to keep a fixed name: `70_measurement/experiment-log.jsonl`.
@@ -73,7 +73,7 @@ One entry per assumption: a heading `## A-<nnn> | <short title>` followed by a f
 ### approvals.md
 ```
 ## AP-<nnn> | requested <YYYY-MM-DD HH:MM TZ> | <scope one line>
-- Package: <50_assets/...approval-package-AP-nnn.md> (<N> items, hashes inside)
+- Package: <50_assets/<skill>__approval-package-AP-nnn.md> (<N> items, hashes inside; expiry per `autonomy-and-approvals.md` §4)
 - Questions asked: <numbered list as sent>
 - Approver: <name or role from profile>
 - Reply (verbatim): "<exact text>"
@@ -102,12 +102,27 @@ Top section "Current": the latest operational report (`status-and-reporting.md` 
 | QA evaluation | per calling skill; default `30_analysis/qa-red-team__eval-<target>-r<n>.json` | evaluation |
 | Messages | `50_assets/<skill>__messages.json` | message |
 | Content items | `50_assets/<skill>__briefs.json`, `__drafts.json`, `__posts.json` | content-item |
-| Approval package | `50_assets/<skill>__approval-package-AP-<nnn>.md` | none (§7 approvals fields per item) |
+| Approval package | `50_assets/<skill>__approval-package-AP-<nnn>.md` | none (per-item table: item ID, rendered text, chars, SHA-256; `autonomy-and-approvals.md` §5) |
 | Outreach, send or publish log | `60_execution/<skill>__outreach-log.jsonl` | outreach-log |
 | Opportunities | `60_execution/sales-execution__opportunities.jsonl`; snapshot `70_measurement/sales-execution__pipeline.json` | opportunity |
 | KPIs and trackers | `70_measurement/<skill>__kpis.json`, `__tracker.json` | kpi |
 | Retro | `90_retro/<skill>__retro.md` | none |
 | Correction log | `90_retro/gtm-os__corrections.md` | none (`learning-loop.md`) |
+
+### Canonical artifact table (consumers use these exact paths)
+| Artifact | Canonical path |
+|---|---|
+| Client profile (primary) | `10_context/client-profile.md` |
+| Question queue | `00_engagement/question-queue.md` |
+| ICP | `40_strategy/customer-research__icp.md` |
+| Messaging architecture | `40_strategy/positioning-messaging__messaging-architecture.md` |
+| Strategy document | `40_strategy/gtm-strategy__strategy-document.md` |
+| Final account list | `30_analysis/account-research-prospecting__accounts-final.json` |
+| Integrated GTM plan (full engagements) | `40_strategy/engagement-lifecycle__gtm-plan.md` |
+| Approval package | `50_assets/<skill>__approval-package-AP-<nnn>.md` |
+| Scored prospects | `30_analysis/<skill>__prospects-scored.json` |
+
+For any artifact not listed, use the path in the producing skill's Deliverables table.
 
 ## 9. Hygiene
 - No secrets in the data room: no passwords, tokens, cookies or API keys. Refer to them as "client-held credential for <system>".

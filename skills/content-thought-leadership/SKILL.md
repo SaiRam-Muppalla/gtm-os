@@ -31,8 +31,8 @@ Mission: turn the client's real expertise into a small set of evidence-backed po
 ## Inputs
 | Input | Required | Source | If missing |
 |---|---|---|---|
-| Business objective for 6 to 12 months (pipeline, category, hiring, retention) | Yes | ask | `[ASK]`; stop. Content without an objective is not planned. |
-| ICP and buyer personas (role, pains, language, buying committee) | Yes | prior-artifact:10_context/customer-research__icp.md, profile | Ask; if refused, register an assumption (label Inferred, confidence Low). Flag in `assumptions.md`. |
+| Business objective for 6 to 12 months (pipeline, category, hiring, retention) | Yes | ask | Append to `00_engagement/question-queue.md`; stop. Content without an objective is not planned. |
+| ICP and buyer personas (role, pains, language, buying committee) | Yes | prior-artifact:40_strategy/customer-research__icp.md, profile | Ask; if refused, register an assumption (label Inferred, confidence Low). Flag in `assumptions.md`. |
 | Positioning and messaging hierarchy | Yes | prior-artifact:40_strategy/positioning-messaging__messaging-architecture.md | Run `positioning-messaging`, or draft a one-line value claim to confirm. |
 | Expert or founder access (an hour per week minimum) | Yes for POV work | ask | Without a real person, produce brand-level (not "thought leadership") content only and say so. |
 | Existing content inventory and any performance exports | Yes for audit | connector:drive, connector:crm, ask | Run P1 on whatever exists; mark performance Unknown. Never estimate it. |
@@ -45,7 +45,7 @@ Mission: turn the client's real expertise into a small set of evidence-backed po
 
 ## Modes
 - **CONSULT** (default when no data room exists, or the ask is "what should we do"): diagnose (P1, P2), decide pillars and theses (P3, P4), recommend channels and resourcing (P5), produce the plan and calendar (P6, P7). Deliver a decision-ready strategy.
-- **EXECUTE** (trigger: "write", "build the calendar", "produce", "repurpose", "run it", or an approved strategy exists): briefs, drafts, repurposing packs, GEO fixes, trackers (P8 to P11). Drafts and internal checks proceed freely. Every publish and every outbound contact needs `[APPROVAL]`.
+- **EXECUTE** (trigger: "write", "build the calendar", "produce", "repurpose", "run it", or a strategy exists; strategy approval gates scheduling and publishing, not drafting): briefs, drafts, repurposing packs, GEO fixes, trackers (P8 to P11). Drafts and internal checks proceed freely. Every schedule, publish and outbound contact needs `[APPROVAL]`. Skills never ask the client directly: append each question to `00_engagement/question-queue.md`; the orchestrator asks once per gate.
 
 ## Procedures
 
@@ -84,7 +84,7 @@ Mission: turn the client's real expertise into a small set of evidence-backed po
 ### P4. POV and thesis engine
 **Goal:** A register of 2 to 4 signature theses: contrarian but true, owned by a real expert, supported by evidence.
 **Steps:**
-1. Elicit with `[ASK]` the expert's real experience, scars and observations. Never invent a background, opinion or anecdote; if the expert gives none, stop and say POV work cannot proceed.
+1. Queue (`00_engagement/question-queue.md`) the request for the expert's real experience, scars and observations. Never invent a background, opinion or anecdote; if the expert gives none, stop and say POV work cannot proceed.
 2. For each pillar, hunt for **consensus beliefs** the ICP and peers repeat (from competitor content, analyst pieces, community threads). Write each as: "Everyone says X."
 3. Generate candidate theses where the expert's evidence disagrees: "Actually Y, because Z." Test each with the **thesis test** (all five must pass):
    - Contrarian: a credible peer would disagree, or most of the market acts otherwise.
@@ -215,7 +215,7 @@ Explicit human yes (`gtm-os/references/protocols/autonomy-and-approvals.md`) for
 | Generic "content marketing" advice | Inputs skipped | Return to Inputs; build pain map from real language |
 | Pillars read like formats (educational, behind the scenes) | Pillars not derived from pains | Redo P3 step 1 to 3 |
 | Thesis is a platitude or a hot take with no evidence | Contrarian test passed, true test skipped | Apply the five-part test; drop or gather evidence |
-| Invented stats, anecdotes or founder stories | LLM filling gaps | Remove; `[ASK]` for a true story; use marked placeholders |
+| Invented stats, anecdotes or founder stories | LLM filling gaps | Remove; queue a request for a true story in `00_engagement/question-queue.md`; use marked placeholders |
 | Calendar looks full but nothing ships | Capacity ignored | Run capacity check; cut cadence |
 | Great content, no reach | No distribution brief | Enforce P6 gate; allocate two thirds of effort to distribution |
 | Same asset reposted everywhere | Copy-paste repurposing | Rebuild per channel from the extraction sheet |

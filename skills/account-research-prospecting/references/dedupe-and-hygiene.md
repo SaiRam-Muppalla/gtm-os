@@ -27,7 +27,7 @@ Load in P5 and P7. Never contact the same person twice by accident, never contac
 | Rule | Default |
 |---|---|
 | Role verification | Re-check within 30 days before a send; flag records older than 90 days |
-| Email validity | Verify syntax and mail-server existence with a permitted tool; never send to unverified guessed addresses at scale; role accounts (info@, sales@) excluded from personalised sequences unless the account is Tier 3 and the channel is lawful |
+| Email validity | Verify syntax and mail-server existence with a permitted tool; never send to unverified guessed addresses at scale; role accounts (info@, sales@) excluded from personalised sequences unless the account is Tier C and the channel is lawful |
 | Catch-all domains | Treat as risky; verify manually or send in small test batches only |
 | Hard bounce | Suppress immediately |
 | Soft bounce | Retry once after 2 days then suppress |

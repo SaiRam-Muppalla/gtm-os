@@ -32,9 +32,9 @@ Mission: produce a forecastable flow of qualified pipeline by building demand am
 ## Inputs
 | Input | Required | Source | If missing |
 |---|---|---|---|
-| Revenue or pipeline target and period | Yes | ask, prior-artifact:40_strategy/gtm-strategy__marketing-strategy.md | `[ASK]`; stop. Do not invent targets. |
+| Revenue or pipeline target and period | Yes | ask, prior-artifact:40_strategy/gtm-strategy__strategy-document.md | No target: run P4 as a sensitivity table (low/base/high); label any target "scenario, assumption A-n, confirm at EG2". Never stop; do not invent a target. |
 | ACV (average contract value), sales cycle length, win rate | Yes | connector:crm, ask | Ask; if unknown, use a labelled assumption with Low confidence and show sensitivity ranges |
-| ICP tiers, personas, buying committee, pains | Yes | prior-artifact:10_context/customer-research__icp.md, profile | Run `customer-research`, or ask and label |
+| ICP tiers, personas, buying committee, pains | Yes | prior-artifact:40_strategy/customer-research__icp.md, profile | Run `customer-research`, or ask and label |
 | Current funnel volumes by stage and channel (own CRM export) | Yes for diagnosis | connector:crm | Skip diagnosis (P10); build instrumentation (P2) first. Never estimate volumes. |
 | Existing MQL/SQL definitions and sales feedback | Yes | ask, connector:crm | Propose interim definitions (P3) for confirmation |
 | Sales capacity (reps, leads per week, response practices) | Yes | ask | Assume low and flag; cap lead volume targets |
@@ -86,6 +86,7 @@ Mission: produce a forecastable flow of qualified pipeline by building demand am
 ### P4. Target arithmetic and capacity
 **Goal:** Translate revenue into pipeline, leads and cost ceilings; check against sales capacity.
 **Steps (use `[CODE]`; show every number and input source):**
+0. If no client target exists, do not stop: build a sensitivity table of required customers, pipeline and leads at low, base and high revenue (and ACV, win rate) values; label any target "scenario, assumption A-n, confirm at EG2".
 1. Required new customers = revenue target / ACV.
 2. Required pipeline = revenue target / win rate (opportunity to won); required opportunities = customers / win rate.
 3. Work back using the client's own stage conversions: SQLs, SALs, MQLs, leads. If stage rates are Unknown, use labelled assumptions and a range (low, base, high); do not present a point estimate as fact.
@@ -163,7 +164,7 @@ Mission: produce a forecastable flow of qualified pipeline by building demand am
 | Baseline | `30_analysis/demand-generation__baseline.md` | none | none |
 | Tracking spec | `50_assets/demand-generation__tracking-spec.md` | none | none |
 | Definitions and SLAs | `40_strategy/demand-generation__definitions-and-slas.md` | none | none |
-| Target model | `40_strategy/demand-generation__target-model.md` | none | `assumption` |
+| Target model | `40_strategy/demand-generation__target-model.md` | none | none (scenario assumptions go to `00_engagement/assumptions.md`) |
 | Create vs capture | `40_strategy/demand-generation__create-vs-capture.md` | none | none |
 | Signal map | `40_strategy/demand-generation__signal-map.md` | `gtm-frameworks/references/intent-signal-scoring.md` | none |
 | Lead scoring model | `50_assets/demand-generation__lead-scoring-model-v1.json` | `references/lead-scoring.md` | none |

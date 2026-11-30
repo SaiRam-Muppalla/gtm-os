@@ -15,7 +15,7 @@ Mission: Every deliverable has one canonical shape, so outputs are consistent, c
 1. Use the template the producing skill names. Don't invent a new shape.
 2. Fill every field by its rule. Mark unknowns `TODO:` along with the question that resolves them, and never invent values.
 3. Keep the worked examples as illustrations only. Never copy their numbers.
-4. Save the result in the data room as `<skill>__<template-id>.md`.
+4. Save the result at the path the producing skill's Deliverables table names (default `<skill>__<template-id>.md` only when the skill names none).
 
 ## Index (28)
 | id | Title | Use when | Related |

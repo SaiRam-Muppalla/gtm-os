@@ -38,11 +38,11 @@ Mission: build a small, well-qualified list at priority accounts, send approved 
 |---|---|---|---|
 | Objective and target count of conversations (not invites) | yes | ask | Propose a default (for example 30 qualified people, 10 conversations) with a recommended answer. |
 | ICP and segments (role, org type, geography, trigger) | yes | `profile`, `prior-artifact:10_context/client-profile.md` | Ask; run `customer-research` if absent. |
-| Priority organisations list | strongly | `prior-artifact:20_research/account-research-prospecting__accounts.json` | Build a first list with `market-intelligence`/`account-research-prospecting`; do not start with keyword search. |
+| Priority organisations list | strongly | `prior-artifact:30_analysis/account-research-prospecting__accounts-final.json` | Build a first list with `market-intelligence`/`account-research-prospecting`; do not start with keyword search. |
 | What the client offers and the sender's true credentials | yes | `profile`, ask | Ask; use no claim the client has not supplied. |
 | Sender name and sign-off | yes | ask | Ask. |
 | Exclusion rules and prior outreach list | yes | `profile`, `prior-artifact:60_execution/` logs | Ask; treat "unknown" as exclude-and-confirm. |
-| Signed-in browser session for the sending account | yes for P3, P8 | [BROWSER] | Ask the owner to sign in; never ask for the password. |
+| Signed-in browser session for the sending account | yes for P3, P8; G0 needs it | [BROWSER] | Ask the owner to sign in; never ask for the password. If none is available, use the no-browser path in P1 step 6: drafting continues, execution is blocked. |
 | Approver | yes | ask | Ask. |
 
 ## Modes
@@ -59,13 +59,19 @@ Mission: build a small, well-qualified list at priority accounts, send approved 
 3. G0 Premium-label check [BROWSER]: open ONE person's profile that is not a target (or a low-priority one), click Connect, choose "Add a note", read what the dialog says about note limits and any "Premium" text, then press Cancel or the close icon WITHOUT sending. Record: note allowed (yes/no), character limit shown, any Premium label, text of the label.
 4. If the note box is blocked or carries a Premium label: stop. [APPROVAL] ask the guardrail question as its own separate confirmation ("Use a Premium feature? It may cost money.") Default answer: no. Without a yes, plan invites without notes only if the client approves that variant; otherwise report the limit.
 5. Check the pending-invite count: open "Manage invitations" > Sent. Record count and the oldest age. Check whether another session or tool is sending from the same account.
+6. No-browser path. If no signed-in browser session exists, do not stop the engagement:
+   - Record every G0 item (note allowed, character limit, Premium label and its text, pending count, oldest age, other sessions) as `unknown (not observed)`. Never fill an item from memory or from the free-tier default and call it observed.
+   - G0 is `blocked` for execution only (P3 live extraction, P8, P9, P10 sends). Drafting continues on the defaults: free tier, 200-character notes, no links, no Premium feature.
+   - Label every row or claim that cannot be checked without the browser (current role, Connect availability, degree, pending state) as Inferred, not Proven.
+   - Ask once, through `00_engagement/question-queue.md`, for a signed-in session.
+   - Before the P7 approval is presented and before any send (gate G5), G0 must be re-run in a browser session and pass, and every Inferred Tier A/B row must be re-verified on its profile. Until then the approval package is marked `draft: G0 not observed`.
 **Artifact:** `00_engagement/linkedin-prospecting__g0-channel-check.md` (tier, note limit, Premium label yes/no with text, pending count, oldest age, other sessions, daily cap chosen).
-**Gate:** G0 record complete; note limit known (default 200 characters until the dialog says otherwise); no Premium prompt accepted; daily cap set.
+**Gate:** G0 record complete; note limit known (default 200 characters until the dialog says otherwise); no Premium prompt accepted; daily cap set. On the no-browser path the gate is `blocked for execution` with all items `unknown (not observed)`, and P5-P6 may proceed as drafts.
 
 ### P2. Account-based target list
 **Goal:** priority organisations ranked by fit and trigger.
 **Steps**
-1. Take the account list from `account-research-prospecting`. If absent, [WEB_SEARCH] to build 30 or more candidate organisations with a source for each, a segment label, a trigger (programme launch, funding, new role, expansion, tender) and an exclusion flag.
+1. Take the account list from `30_analysis/account-research-prospecting__accounts-final.json` (produced by `account-research-prospecting`). If absent, [WEB_SEARCH] to build 30 or more candidate organisations with a source for each, a segment label, a trigger (programme launch, funding, new role, expansion, tender) and an exclusion flag.
 2. Rank accounts by ICP fit, trigger strength and reachability. Mark each exclusion (for example government-affiliated) with the evidence.
 3. Choose the first search tranche: the top 10-15 accounts.
 **Artifact:** `20_research/linkedin-prospecting__target-accounts.json`.
@@ -114,21 +120,22 @@ Mission: build a small, well-qualified list at priority accounts, send approved 
 ### P7. Consolidated approval [APPROVAL]
 **Goal:** one clear yes on exactly what will be sent.
 **Steps**
-1. Present one table: person, organisation, role, degree, tier, segment, variant, exact note text with character count, evidence link, send order. List `borderline` people, rule conflicts and reserves separately.
-2. If G0 found a Premium label: ask the separate Premium confirmation as its own question (default no).
-3. Record the approved list and text hash in `00_engagement/approvals.md` with date and scope. Any text change voids approval for that note.
-**Artifact:** `00_engagement/approvals.md` entry and `60_execution/linkedin-prospecting__approved-list.json`.
-**Gate:** explicit approver yes on the exact list and text; scope and daily cap stated.
+1. Precondition: G0 observed and passed (no `unknown (not observed)` item). If not, stop here and use the no-browser path in P1.
+2. Write the approval package `50_assets/linkedin-prospecting__approval-package-AP-<nnn>.md` (next free AP number; see `gtm-os/references/protocols/autonomy-and-approvals.md` section 4 for the format and the 14-day default expiry). Its per-item table has one row per note with these columns: item ID | rendered text | chars | SHA-256, then person, organisation, role, degree, tier, segment, variant, evidence link, send order, reserve flag. Compute chars and SHA-256 with [CODE] on the exact UTF-8 text with line endings normalised to `\n`. List `borderline` people, rule conflicts and reserves separately.
+3. If G0 found a Premium label: ask the separate Premium confirmation as its own question (default no).
+4. Present the package and wait for the approver. Record the AP ID, scope, date, expiry and the per-item hashes in `00_engagement/approvals.md`. Any text change voids approval for that note (new hash, new AP row).
+**Artifact:** `50_assets/linkedin-prospecting__approval-package-AP-<nnn>.md`, `00_engagement/approvals.md` entry and `60_execution/linkedin-prospecting__approved-list.json` (item ID, slug, AP ID, SHA-256).
+**Gate:** explicit approver yes on the exact list and text; scope, expiry and daily cap stated.
 
 ### P8. Serialised send [BROWSER]
 **Goal:** approved invites sent one at a time, each verified.
 **Steps**
 1. Follow `references/send-procedure.md` exactly: open the profile, confirm name and role match the approved row, Connect (or More > Connect), Add a note, paste the approved text, check on screen that name and text match and the count is within the limit, Send, confirm the button changes to Pending.
-2. Log each outcome immediately before the next profile.
+2. Log each outcome immediately before the next profile, with the log fields in `references/send-procedure.md` section 4 (`approval_id`, `approved_text_hash` = the full SHA-256 from the approval package, `text_hash` = SHA-256 of the text actually pasted, `hash_match`, `contact_basis`).
 3. Pause between sends (default 60-180 seconds, varied) and stop at the day's cap.
 4. Stop on any limit message, warning, CAPTCHA, Premium prompt or unexpected dialog (Cancel or Dismiss), and report.
 **Artifact:** `60_execution/linkedin-prospecting__outreach-log.jsonl` (per `outreach-log.schema.json`), one line per attempt.
-**Gate:** every line has status `sent` only with on-screen verification ("Pending" seen) otherwise `attempted` or `failed` with a reason; no unapproved contact.
+**Gate:** every line has status `sent` only with on-screen verification ("Pending" seen), otherwise status `attempted` with `exception: failed` and an `error`; every line has `hash_match: true` before the click (else stop); no unapproved contact.
 
 ### P9. Verify and keep the account healthy
 **Goal:** the log matches reality; backlog under control.
@@ -167,6 +174,7 @@ Mission: build a small, well-qualified list at priority accounts, send approved 
 | Scored prospects | `30_analysis/linkedin-prospecting__prospects-scored.json` | none | `prospect.schema.json` |
 | Message strategy and notes | `40_strategy/linkedin-prospecting__message-strategy.md`, `50_assets/linkedin-prospecting__messages.json` | `gtm-templates/references/connection-note.md` | `message.schema.json` |
 | QA evaluation | `50_assets/linkedin-prospecting__qa-eval.json` | none | `evaluation.schema.json` |
+| Approval package | `50_assets/linkedin-prospecting__approval-package-AP-<nnn>.md` | none | none |
 | Approved list | `60_execution/linkedin-prospecting__approved-list.json` | none | none |
 | Outreach log | `60_execution/linkedin-prospecting__outreach-log.jsonl` | none | `outreach-log.schema.json` |
 | Tracker and retro | `70_measurement/linkedin-prospecting__tracker.json`, `90_retro/linkedin-prospecting__retro.md` | none | `kpi.schema.json` |
@@ -178,7 +186,8 @@ All true; any false, revise before delivery.
 - [ ] Every scored row has reasons; hard disqualifiers applied; deduped against prior outreach.
 - [ ] Every note within the character limit, no links, one verifiable detail with an evidence pointer.
 - [ ] QA by a fresh agent: every score at least 4, 0 compliance fails.
-- [ ] Approval covers the exact list and text; Premium question (if any) asked separately.
+- [ ] Approval package exists with item ID, text, chars and SHA-256 per note and covers the exact list and text; Premium question (if any) asked separately.
+- [ ] Every log line carries `approval_id`, `approved_text_hash`, `hash_match` and `contact_basis`.
 - [ ] Every send was one at a time, verified on screen and logged; statuses follow the vocabulary (`status-and-reporting.md`).
 - [ ] Daily cap and pause respected; pending backlog recorded.
 - [ ] Tracker states n for every rate.
@@ -204,6 +213,7 @@ All true; any false, revise before delivery.
 | Note box shows Premium label | Free-looking feature gated | Stop; separate confirmation; default no. |
 | "Invitation limit reached" | Weekly cap, large pending backlog, parallel sender | Stop; report; do not upgrade; reduce pending with approval. |
 | Dialog appears mid-send | LinkedIn prompt | Cancel or Dismiss; never "Send without a note"; log and report. |
+| No browser session | Session not signed in or not available | P1 step 6: G0 `unknown (not observed)`, execution blocked, drafts continue, rows Inferred. |
 | Log says sent but not Pending | Attempt not verified | Status stays `attempted`; check Sent invitations before any retry to avoid duplicates. |
 | Low acceptance | Wrong segment, weak detail, ask too heavy | Check tracker by segment and variant; change one variable at a time. |
 | Over-contacting one organisation | No dedupe by org | Enforce one per organisation in wave one. |

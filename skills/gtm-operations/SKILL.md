@@ -142,10 +142,10 @@ Principle (from the operating system): simplest fix first. Order of preference: 
 | Artifact | Path | Template | Schema |
 |---|---|---|---|
 | Current-state map | `30_analysis/gtm-operations__current-state.md` | n/a | n/a |
-| Operations audit | `30_analysis/gtm-operations__audit.md` | n/a | `evaluation` |
+| Operations audit | `30_analysis/gtm-operations__audit.md` | n/a | none (`evaluation` is for `qa-red-team` only) |
 | Root causes | `30_analysis/gtm-operations__root-causes.md` | n/a | n/a |
 | 7S check | `30_analysis/gtm-operations__seven-s.md` | n/a | n/a |
-| Capacity and allocation | `30_analysis/gtm-operations__capacity-and-allocation.md` | `gtm-templates/references/marketing-budget.md` | `assumption` |
+| Capacity and allocation | `30_analysis/gtm-operations__capacity-and-allocation.md` | `gtm-templates/references/marketing-budget.md` | none |
 | Operating model and RACI | `40_strategy/gtm-operations__operating-model.md`, `...__raci.md` | n/a | n/a |
 | Stack and integration spec | `40_strategy/gtm-operations__stack-and-integration.md` | n/a | n/a |
 | Field dictionary and lifecycle/SLA | `50_assets/gtm-operations__field-dictionary.md`, `...__lifecycle-and-sla.md` | n/a | `kpi` (for metric fields) |

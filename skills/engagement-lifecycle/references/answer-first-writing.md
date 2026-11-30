@@ -38,7 +38,7 @@ Read only the titles in order: they must form the argument.
 5. Unknowns are stated, with how and when they will be resolved. Never fill a gap with a plausible number.
 
 ## 6. Status words
-Use only the protocol vocabulary: identified, researched, qualified, drafted, QA-passed, approved, attempted, executed or sent, verified, completed (then replied or converted for outreach). Never write "done", "launched" or "sent" for anything not verified in a log or on screen.
+Use only the protocol vocabulary: identified, researched, qualified, drafted, QA-passed, approved, attempted, sent, verified, completed (then replied or converted for outreach). Never write "done", "launched" or "sent" for anything not verified in a log or on screen.
 
 ## 7. Format
 - Tables for comparisons, lists for sequences, prose only for argument.
@@ -48,7 +48,7 @@ Use only the protocol vocabulary: identified, researched, qualified, drafted, QA
 - Close every memo with "Decisions needed" (numbered, each with a recommended answer and deadline) or "No decision needed".
 
 ## 8. Asking the client
-- One numbered round. Recommended answer in each item, worded so "yes" accepts it.
+- One numbered round per gate. Recommended answer on each scope or authorization item, worded so "yes" accepts it; "not sure" on diagnostic fact items.
 - Say what happens with no reply (research and analysis proceed on the recommendations; no contact, publishing or spend).
 - Never ask what the data room, profile or public sources already answer.
 

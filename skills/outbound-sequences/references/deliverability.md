@@ -9,7 +9,7 @@ Load in P2 and P7. Deliverability is a precondition. Facts in the requirements t
 | Yahoo | Similar bulk-sender rules since 2024 | Authentication, one-click unsubscribe, low complaint rate (verify current text) | Provider page; re-verify |
 | Microsoft Outlook.com, Hotmail, Live | More than 5,000 messages a day to Microsoft consumer domains | SPF, DKIM and DMARC (at least p=none) must pass with alignment; enforcement began 5 May 2025, with non-compliant mail first routed to Junk and rejection to follow (reporting differs on rejection timing) | Microsoft Tech Community announcement; Mailjet and Mailgun summaries, 2025; re-verify |
 
-GTM-OS rule: apply all of the above at every volume, because outbound from a small domain is the most exposed to reputation damage, and because Tier 1 and 2 volumes will be small and reputation-sensitive.
+GTM-OS rule: apply all of the above at every volume, because outbound from a small domain is the most exposed to reputation damage, and because Tier A and B volumes will be small and reputation-sensitive.
 
 ## Setup checklist (status Pass, Fail, Unknown; Unknown blocks sending)
 1. **Sending domain.** Use a domain or subdomain the client owns, closely related to the brand; protect the primary domain by using a separate sending subdomain or a sibling domain for cold outbound where the volume or risk warrants. Do not register look-alike domains to deceive. Disclose the real company in the footer.
@@ -27,7 +27,7 @@ GTM-OS rule: apply all of the above at every volume, because outbound from a sma
 | Week | Max new first-touch emails per mailbox per day | Notes |
 |---|---|---|
 | 1 | 5 to 10 | Send to engaged or known contacts and partners first; generate real replies |
-| 2 | 10 to 15 | Add Tier 1 and 2 prospects |
+| 2 | 10 to 15 | Add Tier A and B prospects |
 | 3 | 15 to 20 | Review placement tests |
 | 4 onward | 20 to 30 (default cap) | Never exceed without a clean 2-week record |
 Scale with more mailboxes only when each mailbox stays inside the cap and the total stays well under provider bulk thresholds. Do not use fake warm-up networks or engagement pools to inflate reputation; they violate provider terms and can cause blocks. Do not rotate domains to evade filters.

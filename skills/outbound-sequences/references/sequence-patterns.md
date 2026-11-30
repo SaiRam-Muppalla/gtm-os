@@ -12,9 +12,9 @@ Load in P3. Patterns are starting points; the data from the first 50 sends calib
 ## Pattern catalog
 | Pattern | Use when | Touches (day) | Channels |
 |---|---|---|---|
-| A. Signal-led, Tier 1 | Strong signal (new leader, tender, funding) | D0 email (human-reviewed), D1 LinkedIn view or follow, D3 LinkedIn note, D7 email with a useful asset, D12 phone or warm intro, D18 email with a lower-friction ask | Email, LinkedIn, phone, introducer |
-| B. Signal-led, Tier 2 | Moderate signal | D0 email, D3 LinkedIn note, D7 email (new angle), D14 email (breakup) | Email, LinkedIn |
-| C. Template, Tier 3 | Soft signal, segment-level | D0 email, D5 email, D12 email (breakup) | Email or LinkedIn only |
+| A. Signal-led, Tier A | Strong signal (new leader, tender, funding) | D0 email (human-reviewed), D1 LinkedIn view or follow, D3 LinkedIn note, D7 email with a useful asset, D12 phone or warm intro, D18 email with a lower-friction ask | Email, LinkedIn, phone, introducer |
+| B. Signal-led, Tier B | Moderate signal | D0 email, D3 LinkedIn note, D7 email (new angle), D14 email (breakup) | Email, LinkedIn |
+| C. Template, Tier C | Soft signal, segment-level | D0 email, D5 email, D12 email (breakup) | Email or LinkedIn only |
 | D. Warm introduction | A mutual contact agreed to introduce | Intro request to introducer (draft for them, no forwarding without consent), after intro D0 reply from the closer or sender, D4 follow-up | Email, introducer |
 | E. Content-engagement response | Person engaged with the client's content or event | D0 reply or note referencing the specific interaction, D4 resource, D10 invitation to talk | LinkedIn, email |
 | F. Tender or RFP | Public notice | Respond through the official procurement channel; one clarification message to the named contact if permitted; no off-channel lobbying | Procurement portal, email |
@@ -35,7 +35,7 @@ Timing: weekday mornings in the recipient's time zone; first two follow-ups at 3
 - Subject: under 6 words, honest, lower case or plain case, no fake reply or forward prefix, no false urgency.
 - Opening: the signal or the reason you chose them, stated plainly. No "Hope you are well", no flattery.
 - Body: who you are in one clause; what you do that matters to them; one proof point only if it is real and approved; one ask.
-- Ask: yes/no or short-answer questions beat meeting requests for Tier 3; Tier 1 may ask for a conversation.
+- Ask: yes/no or short-answer questions beat meeting requests for Tier C; Tier A may ask for a conversation.
 - Length: first email under 120 words, LinkedIn note within the platform limit (about 200 characters on free accounts; plan for 200), follow-ups under 80 words (defaults).
 - Voice: peer to peer, plain, first person, matches the client's voice rules.
 - No invented claims, logos, numbers or case results; use `[PLACEHOLDER: real proof]`.
@@ -48,7 +48,7 @@ Timing: weekday mornings in the recipient's time zone; first two follow-ups at 3
 2. Randomise within a segment and tier; do not compare across different segments.
 3. Primary metric: positive reply rate; secondary: meetings booked. Do not use opens.
 4. Sample size: plan at least 100 delivered per arm for a decision on reply rate (default). Below 30 per arm, report as anecdotal. Use a two-proportion test with [CODE]; declare a winner only when the difference is meaningful and the test is predeclared (see `gtm-frameworks/references/experiment-design.md`).
-5. With low volumes (typical for Tier 1 and 2), run sequential tests across weeks, keep a written log, and make qualitative judgements explicit; do not pretend significance.
+5. With low volumes (typical for Tier A and B), run sequential tests across weeks, keep a written log, and make qualitative judgements explicit; do not pretend significance.
 6. Pre-register: hypothesis, variable, metric, sample, stop rule, decision rule, owner.
 7. Winner becomes the control; test the next variable.
 8. Never test anything that misleads recipients.
@@ -56,14 +56,14 @@ Timing: weekday mornings in the recipient's time zone; first two follow-ups at 3
 ## Thresholds and actions (defaults; recalibrate with the client's data)
 | Measure | Healthy | Action if below |
 |---|---|---|
-| Positive reply rate (Tier 1 and 2) | Client baseline set after first 50 sends | Review list fit, signal freshness, angle before changing copy |
+| Positive reply rate (Tier A and B) | Client baseline set after first 50 sends | Review list fit, signal freshness, angle before changing copy |
 | Reply rate overall | Track against own baseline | Same |
 | Opt-out rate per touch | Low single digits at most | Revisit relevance and list quality |
 | Meetings per positive reply | Most positive replies should convert to a booked call within 14 days | Check scheduling friction and reply SLA |
 Public benchmarks for cold-email reply rates vary widely by source and method; do not quote any in client deliverables unless fetched with source and year and labelled `(re-verify before use)`.
 
 ## Exit and escalation rules
-Exit on: reply of any kind, unsubscribe or opt-out, hard bounce, spam complaint, role change, meeting booked, account becomes customer or opportunity, signal invalidated. Escalate Tier 1 positive replies to the human closer within 4 working hours (default).
+Exit on: reply of any kind, unsubscribe or opt-out, hard bounce, spam complaint, role change, meeting booked, account becomes customer or opportunity, signal invalidated. Escalate Tier A positive replies to the human closer within 4 working hours (default).
 
 ## Sequence file skeleton
 Use `gtm-templates/references/outbound-sequence.md`. Include: objective, segment, pattern, touches with delay and channel, exit rules, variants, test plan, compliance basis, volume per day, owner.

@@ -13,3 +13,5 @@ node_modules/
 .env
 *.json.bak
 __pycache__/
+# Plugin marketplace manifest stays private (local marketplace only)
+.claude-plugin/marketplace.json

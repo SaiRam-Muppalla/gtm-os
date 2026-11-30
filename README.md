@@ -28,11 +28,7 @@ GTM-OS turns a capable AI agent into a full GTM team that works as both the **co
 - Status is reported precisely: an attempt is never reported as a success.
 
 ## Install
-**Claude Code (plugin):**
-```bash
-claude plugin marketplace add <owner>/gtm-os
-claude plugin install gtm-os@gtm-labs
-```
+**Claude Code:** clone the repo and work inside it, or load it as a plugin directory with `claude --plugin-dir <path-to-clone>`. Claude Code reads `skills/`, `agents/` and `CLAUDE.md` directly. There is no public plugin marketplace entry; the marketplace manifest is kept private.
 **Any agent runtime:** clone the repo and point the agent at `AGENTS.md`. Skills follow the open Agent Skills format (`skills/<name>/SKILL.md`).
 
 **Claude apps:** upload individual skill folders as custom skills. Upload `gtm-os`, `gtm-frameworks` and `gtm-templates` alongside any department skill, because the others reference them.
